@@ -2,8 +2,8 @@
 
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-v2.0%20adopted-ff69b4.svg)](https://github.com/dell/ansible-objectscale/blob/main/docs/CODE_OF_CONDUCT.md)
 [![License](https://img.shields.io/github/license/dell/ansible-objectscale)](https://github.com/dell/ansible-objectscale/blob/main/LICENSE)
-[![Python version](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![Ansible version](https://img.shields.io/badge/ansible-2.15+-blue.svg)](https://pypi.org/project/ansible/)
+[![Python version](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![Ansible version](https://img.shields.io/badge/ansible-2.16+-blue.svg)](https://pypi.org/project/ansible/)
 [![GitHub release (latest by date including pre-releases)](https://img.shields.io/github/v/release/dell/ansible-objectscale?include_prereleases&label=latest&style=flat-square)](https://github.com/dell/ansible-objectscale/releases)
 
 The Ansible Modules for Dell Technologies (Dell) ObjectScale allow Data Center and IT administrators to use RedHat Ansible to automate and orchestrate the provisioning and management of Dell ObjectScale storage systems.

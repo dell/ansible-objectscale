@@ -1,7 +1,7 @@
 .. Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Changelog
 
-## [1.1.0] - 2026-12-10
+## [1.1.0] - 2026-12-14
 
 ### Added
 - Support for ObjectScale 4.4: all 39 modules qualified on ObjectScale 4.4
@@ -13,6 +13,7 @@
 - `security_config_info` module: read the same security settings, grouped by category, with native types
 
 ### Features
+- **Authentication providers**: create, update, converge, disable and delete LDAP and Active Directory providers with check/diff mode support
 - **Security settings**: all 18 settings are validated against the ObjectScale 4.4 Administration Guide limits before anything is changed; only settings that differ are sent
 - **Idempotency**: running a task again with the same values reports no change
 - **Check mode and diff mode**: preview exactly which settings would change, grouped by category
@@ -25,6 +26,8 @@
 - `iam_role_info`: listing all roles (no `role_name`) no longer fails with `Listing IAM roles failed with error: 'ListRolesResult'`
 
 ### Module Details
+- `dellemc.objectscale.authn_provider` - Manage LDAP/AD authentication providers on Dell ObjectScale
+- `dellemc.objectscale.authn_provider_info` - Query LDAP/AD authentication providers on Dell ObjectScale
 - `dellemc.objectscale.notification_target` - Manage webhook notification targets on Dell ObjectScale
 - `dellemc.objectscale.notification_target_info` - Query webhook notification targets on Dell ObjectScale
 - `dellemc.objectscale.security_config` - Configure ObjectScale security settings

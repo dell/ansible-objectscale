@@ -49,7 +49,7 @@ releases:
       - description: Get ObjectScale security settings
         name: security_config_info
         namespace: ''
-    release_date: '2026-12-10'
+    release_date: '2026-12-14'
   1.0.0:
     changes:
       minor_changes:
