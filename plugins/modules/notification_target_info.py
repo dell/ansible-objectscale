@@ -232,7 +232,7 @@ def main():
             extra = {}
         else:
             result = api.list_webhook_targets(params['namespace'], limit=params.get('limit'),
-                                               prefix=params.get('prefix'), marker=params.get('marker'))
+                                              prefix=params.get('prefix'), marker=params.get('marker'))
             targets = [sanitize_target(item) for item in result['items']]
             extra = {'resume_token': result['resume_token']} if result.get('resume_token') else {}
     except Exception as e:

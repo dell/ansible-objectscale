@@ -353,15 +353,6 @@ try:
     from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_create_retention_class_request import (
         NamespaceServiceCreateRetentionClassRequest,
     )
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_get_namespace_response import (
-        NamespaceServiceGetNamespaceResponse,
-    )
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_get_namespace_quota_response import (
-        NamespaceServiceGetNamespaceQuotaResponse,
-    )
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_get_retention_classes_response import (
-        NamespaceServiceGetRetentionClassesResponse,
-    )
     from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_update_namespace_request import (
         NamespaceServiceUpdateNamespaceRequest,
     )
@@ -375,9 +366,6 @@ except Exception:
     NamespaceApi = None  # type: ignore[assignment,misc]
     NamespaceServiceCreateNamespaceRequest = None  # type: ignore[assignment,misc]
     NamespaceServiceCreateRetentionClassRequest = None  # type: ignore[assignment,misc]
-    NamespaceServiceGetNamespaceResponse = None  # type: ignore[assignment,misc]
-    NamespaceServiceGetNamespaceQuotaResponse = None  # type: ignore[assignment,misc]
-    NamespaceServiceGetRetentionClassesResponse = None  # type: ignore[assignment,misc]
     NamespaceServiceUpdateNamespaceRequest = None  # type: ignore[assignment,misc]
     NamespaceServiceUpdateNamespaceQuotaRequest = None  # type: ignore[assignment,misc]
     NamespaceServiceUpdateRetentionClassRequest = None  # type: ignore[assignment,misc]
