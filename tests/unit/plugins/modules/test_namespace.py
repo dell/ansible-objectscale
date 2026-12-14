@@ -6,6 +6,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.namespace'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
@@ -295,22 +297,29 @@ class TestNormalizeHelpers:
 
     def test_normalize_retention_classes_validation_errors(self):
         obj = make_ns_obj()
+        exits(obj.module)
 
-        obj._normalize_retention_classes('invalid')
+        with pytest.raises(ModuleExit):
+            obj._normalize_retention_classes('invalid')
         assert obj.module.exit_json.call_args[1]['failed'] is True
 
         obj.module.exit_json.reset_mock()
-        obj._normalize_retention_classes([{'name': 'gold'}])
+        with pytest.raises(ModuleExit):
+            obj._normalize_retention_classes([{'name': 'gold'}])
         assert obj.module.exit_json.call_args[1]['failed'] is True
 
     def test_normalize_retention_classes_non_dict_entry(self):
         obj = make_ns_obj()
-        obj._normalize_retention_classes(['not-a-dict'])
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj._normalize_retention_classes(['not-a-dict'])
         assert obj.module.exit_json.call_args[1]['failed'] is True
 
     def test_normalize_retention_classes_bad_period(self):
         obj = make_ns_obj()
-        obj._normalize_retention_classes([{'name': 'gold', 'period': 'abc'}])
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj._normalize_retention_classes([{'name': 'gold', 'period': 'abc'}])
         assert obj.module.exit_json.call_args[1]['failed'] is True
 
     def test_normalize_string_list_none(self):

@@ -248,21 +248,18 @@ class ManagementUser(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil",
             )
-            return  # pylint: disable=unreachable
 
         if MgmtUserInfoApi is None:
             self.module.exit_json(
                 failed=True,
                 msg="ObjectScale Management User API client is unavailable. Rebuild/install objectscale_client.",
             )
-            return  # pylint: disable=unreachable
 
         try:
             self.api_client = utils.get_objectscale_connection(self.module.params)
             self.mgmt_api = MgmtUserInfoApi(self.api_client)
         except Exception as e:
             self.module.exit_json(failed=True, msg="Failed to connect to ObjectScale: %s" % str(e))
-            return  # pylint: disable=unreachable
 
     @staticmethod
     def get_management_user_parameters() -> Dict[str, Dict[str, Any]]:
@@ -368,7 +365,6 @@ class ManagementUser(object):
                 failed=True,
                 msg="Getting Management User %s details failed with error: %s" % (user_id, error_msg),
             )
-            return None  # pylint: disable=unreachable
 
     def create_user(self, user_id: str, params: Dict[str, Any]) -> Optional[bool]:
         payload: Dict[str, Any] = dict(
@@ -397,7 +393,6 @@ class ManagementUser(object):
                 failed=True,
                 msg="Creating Management User %s failed with error: %s" % (user_id, error_msg),
             )
-            return None  # pylint: disable=unreachable
 
     def modify_user(self, user_id: str, params_to_modify: Dict[str, Any]) -> bool:
         if not params_to_modify:
@@ -417,7 +412,6 @@ class ManagementUser(object):
                 failed=True,
                 msg="Modifying Management User %s failed with error: %s" % (user_id, error_msg),
             )
-            return False  # pylint: disable=unreachable
 
     def delete_user(self, user_id: str) -> bool:
         try:
@@ -429,7 +423,6 @@ class ManagementUser(object):
                 failed=True,
                 msg="Deleting Management User %s failed with error: %s" % (user_id, error_msg),
             )
-            return False  # pylint: disable=unreachable
 
     def is_user_modified(
         self, details: Dict[str, Any], params: Dict[str, Any]

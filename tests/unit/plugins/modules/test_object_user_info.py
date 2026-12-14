@@ -6,6 +6,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.object_user_info'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
@@ -127,7 +129,9 @@ class TestPerform:
     def test_single_user(self):
         obj = make_obj(params={**BASE_PARAMS, 'user': 'alice', 'namespace': 'ns1'})
         obj.get_user = MagicMock(return_value={'name': 'alice'})
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs.get('changed') is False
         assert kwargs.get('object_user') == {'name': 'alice'}
@@ -149,7 +153,9 @@ class TestPerform:
         obj = make_obj(params={**BASE_PARAMS, 'user': 'alice', 'namespace': 'ns1', 'include_secret_keys': True})
         obj.get_user = MagicMock(return_value={'name': 'alice'})
         obj.get_secret_key_metadata = MagicMock(return_value=[{'secret_key_id': 'k1'}])
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
         kwargs = obj.module.exit_json.call_args[1]
         user = kwargs.get('object_user')
         assert user.get('secret_key_metadata') == [{'secret_key_id': 'k1'}]

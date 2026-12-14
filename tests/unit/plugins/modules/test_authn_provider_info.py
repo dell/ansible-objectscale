@@ -8,6 +8,7 @@ __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
 import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.authn_provider_info'
 
@@ -202,26 +203,27 @@ class TestInit:
 
 
 class TestDefensiveReturns:
-    """exit_json normally ends the process; these cover the fall-through returns when it does not."""
+    """exit_json ends the process, so initialisation must stop at the first failure."""
 
-    def _init_non_raising(self, has_client=True, api_cls=MagicMock(), connect=None):
+    def _init_raising(self, has_client=True, api_cls=MagicMock(), connect=None):
         from ansible_collections.dellemc.objectscale.plugins.modules.authn_provider_info import AuthnProviderInfo
-        module_mock = MagicMock()
+        module_mock = exits(MagicMock())
         module_mock.params = dict(BASE_PARAMS)
         with patch(f'{MODULE}.AnsibleModule', return_value=module_mock), \
              patch(f'{MODULE}.HAS_OBJECTSCALE_CLIENT', has_client), \
              patch(f'{MODULE}.utils.get_objectscale_connection', side_effect=connect), \
              patch(f'{MODULE}.AuthProviderApi', api_cls):
-            obj = AuthnProviderInfo()
-        return obj, module_mock
+            with pytest.raises(ModuleExit):
+                AuthnProviderInfo()
+        return module_mock
 
     @pytest.mark.parametrize('kwargs', [
         dict(has_client=False), dict(api_cls=None), dict(connect=Exception('down')),
     ])
     def test_init_stops_after_failure(self, kwargs):
-        obj, module_mock = self._init_non_raising(**kwargs)
+        module_mock = self._init_raising(**kwargs)
+        module_mock.exit_json.assert_called_once()
         assert module_mock.exit_json.call_args[1]['failed'] is True
-        assert not hasattr(obj, 'authn_api')
 
     def test_get_and_list_return_empty_after_failure(self):
         obj = make_obj()

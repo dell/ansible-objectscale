@@ -195,7 +195,6 @@ class IamUserAccessKeyInfo(object):
         if access_key_id:
             matched = [k for k in all_keys if k.get('AccessKeyId') == access_key_id]
             self.module.exit_json(changed=False, access_keys=matched)
-            return  # pylint: disable=unreachable
 
         self.module.exit_json(changed=False, access_keys=all_keys)
 

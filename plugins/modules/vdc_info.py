@@ -222,13 +222,11 @@ class VdcInfo(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil"
             )
-            return  # pylint: disable=unreachable
 
         if ZoneInfoApi is None:
             self.module.fail_json(
                 msg="ObjectScale ZoneInfo API client is unavailable. Rebuild/install objectscale_client."
             )
-            return  # pylint: disable=unreachable
 
         try:
             self._ensure_secretstr_compatibility()
@@ -236,7 +234,6 @@ class VdcInfo(object):
             self.zone_info_api = ZoneInfoApi(self.api_client)
         except Exception as e:
             self.module.fail_json(msg="Failed to connect to ObjectScale: %s" % str(e))
-            return  # pylint: disable=unreachable
 
     def list_all_vdcs(self) -> List[Dict[str, Any]]:
         """List all VDCs configured in the federation."""
@@ -250,7 +247,6 @@ class VdcInfo(object):
         except Exception as e:
             error_msg = utils.determine_error(e)
             self.module.fail_json(msg="Listing all VDCs failed with error: %s" % error_msg)
-            return []  # pylint: disable=unreachable
 
     def get_local_vdc(self) -> Optional[Dict[str, Any]]:
         """Get the local VDC details."""
@@ -261,7 +257,6 @@ class VdcInfo(object):
         except Exception as e:
             error_msg = utils.determine_error(e)
             self.module.fail_json(msg="Getting local VDC failed with error: %s" % error_msg)
-            return None  # pylint: disable=unreachable
 
     def get_vdc_by_name(self, vdc_name: str) -> Optional[Dict[str, Any]]:
         """Get VDC details by name."""
@@ -277,7 +272,6 @@ class VdcInfo(object):
             self.module.fail_json(
                 msg="Getting VDC '%s' by name failed with error: %s" % (vdc_name, error_msg)
             )
-            return None  # pylint: disable=unreachable
 
     def get_vdc_by_id(self, vdc_id: str) -> Optional[Dict[str, Any]]:
         """Get VDC details by ID."""
@@ -293,7 +287,6 @@ class VdcInfo(object):
             self.module.fail_json(
                 msg="Getting VDC with ID '%s' failed with error: %s" % (vdc_id, error_msg)
             )
-            return None  # pylint: disable=unreachable
 
     def perform_module_operation(self) -> None:
         """Determine the query type and return VDC information."""

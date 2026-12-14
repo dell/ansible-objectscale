@@ -6,6 +6,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 from ansible_collections.dellemc.objectscale.plugins.modules.storage_pool import StoragePool
 from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.mock_storage_pool_api import (
@@ -101,7 +103,9 @@ class TestStoragePoolInit:
         module_mock.params = BASE_PARAMS.copy()
         mock_am.return_value = module_mock
 
-        StoragePool()
+        exits(module_mock)
+        with pytest.raises(ModuleExit):
+            StoragePool()
         kwargs = module_mock.exit_json.call_args[1]
         assert kwargs['failed'] is True
         assert 'unavailable' in kwargs['msg']
@@ -232,7 +236,9 @@ class TestUpdateOperations:
         obj.storage_pool_api.object_varray_service_get_virtual_arrays.return_value = \
             make_list_response([])
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['failed'] is True
         assert 'not found' in kwargs['msg']
@@ -358,7 +364,9 @@ class TestCheckMode:
         obj.storage_pool_api.object_varray_service_get_virtual_arrays.return_value = \
             make_list_response([SAMPLE_POOL_1])
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['changed'] is True
         assert 'check mode' in kwargs.get('msg', '')
@@ -370,7 +378,9 @@ class TestCheckMode:
         obj.storage_pool_api.object_varray_service_get_virtual_arrays.return_value = \
             make_list_response([SAMPLE_POOL_1])
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
         obj.storage_pool_api.object_varray_service_update_virtual_array.assert_not_called()
 
 
@@ -427,7 +437,9 @@ class TestHelperMethods:
         obj = make_obj()
         obj.storage_pool_api.object_varray_service_get_virtual_array.side_effect = \
             make_api_error(404)
-        obj._get_storage_pool_by_id('urn:storageos:VirtualArray:missing')
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj._get_storage_pool_by_id('urn:storageos:VirtualArray:missing')
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['failed'] is True
         assert '404' in kwargs['msg']
@@ -446,7 +458,9 @@ class TestHelperMethods:
         obj.storage_pool_api.object_varray_service_get_virtual_arrays.return_value = \
             make_list_response([pool_no_id])
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
         kwargs = obj.module.exit_json.call_args[1]
         # Should still work - pool found but no id means error
         assert kwargs['failed'] is True or kwargs['changed'] is False
@@ -599,7 +613,9 @@ class TestModifyEdgeCases:
         obj.storage_pool_api.object_varray_service_get_virtual_arrays.return_value = \
             make_list_response([pool_no_id])
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['failed'] is True
         assert 'no valid identifier' in kwargs['msg']

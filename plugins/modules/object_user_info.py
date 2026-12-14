@@ -151,20 +151,17 @@ class ObjectUserInfo(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil",
             )
-            return  # pylint: disable=unreachable
         if UserManagementApi is None or UserSecretKeyApi is None:
             self.module.exit_json(
                 failed=True,
                 msg="ObjectScale Object User / Secret Key API clients unavailable. Rebuild/install objectscale_client.",
             )
-            return  # pylint: disable=unreachable
         try:
             self.api_client = utils.get_objectscale_connection(self.module.params)
             self.user_mgmt_api = UserManagementApi(self.api_client)
             self.secret_key_api = UserSecretKeyApi(self.api_client)
         except Exception as e:
             self.module.exit_json(failed=True, msg="Failed to connect to ObjectScale: %s" % str(e))
-            return  # pylint: disable=unreachable
 
     def get_user(self, user: str, namespace: Optional[str]) -> Optional[Dict[str, Any]]:
         try:
@@ -181,7 +178,6 @@ class ObjectUserInfo(object):
                 failed=True,
                 msg="Object User %s not found or unreadable: %s" % (user, error_msg),
             )
-            return None  # pylint: disable=unreachable
 
     def list_users_in_namespace(self, namespace: str) -> List[Dict[str, Any]]:
         try:
@@ -196,7 +192,6 @@ class ObjectUserInfo(object):
                 failed=True,
                 msg="Listing Object Users for namespace %s failed with error: %s" % (namespace, error_msg),
             )
-            return []  # pylint: disable=unreachable
 
     def list_all_users(self) -> List[Dict[str, Any]]:
         try:
@@ -209,7 +204,6 @@ class ObjectUserInfo(object):
                 failed=True,
                 msg="Listing all Object Users failed with error: %s" % error_msg,
             )
-            return []  # pylint: disable=unreachable
 
     def get_secret_key_metadata(
         self, user: str, namespace: Optional[str]
@@ -233,7 +227,6 @@ class ObjectUserInfo(object):
                 failed=True,
                 msg="Listing secret keys for Object User %s failed with error: %s" % (user, error_msg),
             )
-            return []  # pylint: disable=unreachable
 
         metadata: List[Dict[str, Any]] = []
         for idx in (1, 2):
@@ -258,7 +251,6 @@ class ObjectUserInfo(object):
             if include_keys and details is not None:
                 details['secret_key_metadata'] = self.get_secret_key_metadata(user, namespace)
             self.module.exit_json(changed=False, object_user=details)
-            return  # pylint: disable=unreachable
 
         if namespace:
             users = self.list_users_in_namespace(namespace)

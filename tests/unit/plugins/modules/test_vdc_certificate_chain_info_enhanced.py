@@ -8,6 +8,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.vdc_certificate_chain_info'
 
@@ -224,7 +226,9 @@ class TestVdcCertificateChainInfoErrorHandling:
         exc = _make_api_exception(404, "not found")
         obj.keystore_api.get_certificate_chain.side_effect = exc
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['failed'] is True
@@ -237,7 +241,9 @@ class TestVdcCertificateChainInfoErrorHandling:
         exc = _make_api_exception(401, "unauthorized")
         obj.keystore_api.get_certificate_chain.side_effect = exc
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['failed'] is True
@@ -250,7 +256,9 @@ class TestVdcCertificateChainInfoErrorHandling:
         exc = _make_api_exception(403, "forbidden")
         obj.keystore_api.get_certificate_chain.side_effect = exc
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['failed'] is True
@@ -261,7 +269,9 @@ class TestVdcCertificateChainInfoErrorHandling:
         exc = _make_api_exception(500, "server error")
         obj.keystore_api.get_certificate_chain.side_effect = exc
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['failed'] is True
@@ -272,7 +282,9 @@ class TestVdcCertificateChainInfoErrorHandling:
         obj = _make_obj()
         obj.keystore_api.get_certificate_chain.side_effect = RuntimeError("unexpected error")
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['failed'] is True
@@ -282,7 +294,9 @@ class TestVdcCertificateChainInfoErrorHandling:
         obj = _make_obj()
         obj.keystore_api.get_certificate_chain.side_effect = TimeoutError("connection timeout")
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['failed'] is True

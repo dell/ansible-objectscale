@@ -7,6 +7,9 @@ __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
 
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
+
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.iam_group'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
 
@@ -148,8 +151,9 @@ class TestGetGroupDetails:
         err = Exception("server error")
         err.status = 500
         obj.iam_api.get_group.side_effect = err
+        exits(obj.module)
 
-        with patch(f'{UTILS}.determine_error', return_value='server error'):
+        with patch(f'{UTILS}.determine_error', return_value='server error'), pytest.raises(ModuleExit):
             obj.get_group_details('developers', 'testns')
 
         kwargs = obj.module.exit_json.call_args[1]

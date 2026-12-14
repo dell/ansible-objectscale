@@ -6,6 +6,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 from ansible_collections.dellemc.objectscale.tests.unit.plugins.module_utils.mock_replication_group_api import (
     BASE_PARAMS,
@@ -188,7 +190,9 @@ class TestReplicationGroupPerformModuleOperation:
         obj = make_rg_obj(params=params)
         obj._resolve_current = MagicMock(return_value=None)
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['changed'] is False
@@ -211,7 +215,9 @@ class TestReplicationGroupPerformModuleOperation:
         obj.module.check_mode = True
         obj._resolve_current = MagicMock(return_value=None)
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['changed'] is True
@@ -421,7 +427,9 @@ class TestReplicationGroupAdditionalCoverage:
 
     def test_delete_replication_group_paths(self):
         obj = make_rg_obj()
-        obj.delete_replication_group({'name': 'x'})
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.delete_replication_group({'name': 'x'})
         obj.module.exit_json.assert_called_once()
         assert 'id is required for delete' in obj.module.exit_json.call_args[1]['msg']
 
@@ -432,14 +440,17 @@ class TestReplicationGroupAdditionalCoverage:
 
         obj = make_rg_obj()
         obj.data_vpool_api.data_service_vpool_service_delete_data_service_vpool = MagicMock(side_effect=Exception('del err'))
-        with patch(f'{UTILS}.determine_error', return_value='del err'):
+        exits(obj.module)
+        with patch(f'{UTILS}.determine_error', return_value='del err'), pytest.raises(ModuleExit):
             obj.delete_replication_group({'id': 'urn:1'})
         obj.module.exit_json.assert_called_once()
 
         obj = make_rg_obj()
         obj.data_vpool_api.data_service_vpool_service_delete_data_service_vpool = None
         obj.remove_mappings = MagicMock()
-        obj.delete_replication_group({'id': 'urn:1', 'varrayMappings': [{'name': 'v', 'value': 's'}]})
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.delete_replication_group({'id': 'urn:1', 'varrayMappings': [{'name': 'v', 'value': 's'}]})
         obj.module.exit_json.assert_called_once()
         assert 'direct delete API is unavailable' in obj.module.exit_json.call_args[1]['msg']
         obj.remove_mappings.assert_not_called()
@@ -480,7 +491,9 @@ class TestReplicationGroupAdditionalCoverage:
         obj.module._diff = True
         obj._resolve_current = MagicMock(return_value=SAMPLE_RG.copy())
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['changed'] is True
@@ -491,7 +504,9 @@ class TestReplicationGroupAdditionalCoverage:
         obj._resolve_current = MagicMock(side_effect=[None, None])
         obj.create_replication_group = MagicMock()
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         obj.module.exit_json.assert_called_once()
         assert 'Unable to resolve replication group after create/update operation' in obj.module.exit_json.call_args[1]['msg']
@@ -523,7 +538,9 @@ class TestReplicationGroupAdditionalCoverage:
             'mappings_to_remove': [],
         })
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         obj.module.exit_json.assert_called_once()
         assert 'id is missing' in obj.module.exit_json.call_args[1]['msg']
@@ -646,7 +663,9 @@ class TestReplicationGroupCoverageImprovements:
             'zone_mappings': [],
         }
 
-        obj._create_replication_group_with_payload(payload)
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj._create_replication_group_with_payload(payload)
 
         obj.module.exit_json.assert_called_once()
         assert 'Create serializer method is unavailable' in obj.module.exit_json.call_args[1]['msg']

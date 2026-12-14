@@ -6,6 +6,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.storage_pool_info'
 
@@ -83,7 +85,9 @@ class TestStoragePoolInfoInit:
         module_mock.params = BASE_PARAMS.copy()
         mock_am.return_value = module_mock
 
-        StoragePoolInfo()
+        exits(module_mock)
+        with pytest.raises(ModuleExit):
+            StoragePoolInfo()
 
         kwargs = module_mock.exit_json.call_args[1]
         assert kwargs['failed'] is True
@@ -181,7 +185,9 @@ class TestStoragePoolInfoErrors:
         err.status = 404
         obj.storage_pool_api.object_varray_service_get_virtual_array.side_effect = err
 
-        obj.get_storage_pools()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.get_storage_pools()
 
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['failed'] is True
@@ -205,7 +211,9 @@ class TestStoragePoolInfoErrors:
         err.status = 400
         obj.storage_pool_api.object_varray_service_get_virtual_arrays.side_effect = err
 
-        obj.get_storage_pools()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.get_storage_pools()
 
         kwargs = obj.module.exit_json.call_args[1]
         assert kwargs['failed'] is True

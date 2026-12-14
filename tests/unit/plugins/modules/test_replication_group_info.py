@@ -6,6 +6,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 from ansible_collections.dellemc.objectscale.tests.unit.plugins.module_utils.mock_replication_group_api import (
     BASE_PARAMS,
@@ -166,7 +168,9 @@ class TestReplicationGroupInfoOperations:
     def test_id_and_name_mutually_exclusive(self):
         obj = make_info_obj(params={'id': 'urn:1', 'name': 'rg-test-1'})
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         obj.module.exit_json.assert_called_once()
         assert 'mutually exclusive' in obj.module.exit_json.call_args[1]['msg']
@@ -178,7 +182,9 @@ class TestReplicationGroupInfoOperations:
             {'id': 'urn:2', 'name': 'dup'},
         ])
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         obj.module.exit_json.assert_called_once()
         assert 'Multiple replication groups found' in obj.module.exit_json.call_args[1]['msg']

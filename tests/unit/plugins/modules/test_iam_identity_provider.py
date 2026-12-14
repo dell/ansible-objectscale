@@ -6,6 +6,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.iam_identity_provider'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
@@ -134,7 +136,9 @@ class TestGetProvider:
     def test_failure(self):
         obj = make_idp_obj()
         obj.iam_api.get_saml_provider.side_effect = Exception('api error')
-        obj.get_provider('test-idp', 'testns')
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.get_provider('test-idp', 'testns')
         call_kwargs = obj.module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
         assert 'test-idp' in call_kwargs['msg']
@@ -251,7 +255,9 @@ class TestPerformModuleOperation:
         params['saml_metadata_document'] = None
         obj = make_idp_obj(params)
         obj.iam_api.get_saml_provider.return_value = None
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
         call_kwargs = obj.module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
         assert 'saml_metadata_document' in call_kwargs['msg']

@@ -17,6 +17,7 @@ __metaclass__ = type
 import json
 import pytest
 from unittest.mock import MagicMock, patch
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.iam_user'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
@@ -1538,8 +1539,10 @@ class TestIamUserPerformModuleOperation:
         obj = self._make(BASE_PARAMS.copy())
         obj.module.check_mode = True
         obj.get_user.return_value = None
+        exits(obj.module)
 
-        obj.perform_module_operation()
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         obj.create_user.assert_not_called()
         kwargs = obj.module.exit_json.call_args[1]

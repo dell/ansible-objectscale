@@ -189,7 +189,6 @@ class IamIdentityProviderInfo(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil"
             )
-            return  # pylint: disable=unreachable
 
         try:
             self.api_client = utils.get_objectscale_connection(self.module.params)
@@ -236,14 +235,12 @@ class IamIdentityProviderInfo(object):
             error_msg = utils.determine_error(e)
             msg = "Getting identity provider %s failed with error: %s" % (provider_name, error_msg)
             self.module.exit_json(failed=True, msg=msg)
-            return None  # pylint: disable=unreachable
 
         if result is None:
             self.module.exit_json(
                 failed=True,
                 msg="Identity provider '%s' not found in namespace '%s'" % (provider_name, namespace)
             )
-            return None  # pylint: disable=unreachable
 
         return {
             'provider_name': provider_name,
@@ -261,7 +258,6 @@ class IamIdentityProviderInfo(object):
             error_msg = utils.determine_error(e)
             msg = "Listing identity providers failed with error: %s" % error_msg
             self.module.exit_json(failed=True, msg=msg)
-            return []  # pylint: disable=unreachable
 
         providers = []
         for entry in raw_list:

@@ -143,7 +143,6 @@ class ReplicationGroupInfo(object):
         except Exception as e:
             error_msg = utils.determine_error(e)
             self.module.exit_json(failed=True, msg="Listing replication groups failed with error: %s" % error_msg)
-            return []  # pylint: disable=unreachable
 
     def _enrich_with_full_details(self, listed):
         """Replace summary items with full details where possible."""
@@ -164,7 +163,6 @@ class ReplicationGroupInfo(object):
 
         if rg_id and rg_name:
             self.module.exit_json(failed=True, msg="Parameters 'id' and 'name' are mutually exclusive")
-            return  # pylint: disable=unreachable
 
         if rg_id:
             details = self.get_by_id(rg_id)
@@ -175,7 +173,6 @@ class ReplicationGroupInfo(object):
                 listed = [item for item in listed if item.get('name') == rg_name]
                 if len(listed) > 1:
                     self.module.exit_json(failed=True, msg="Multiple replication groups found for name '%s'. Use id." % rg_name)
-                    return  # pylint: disable=unreachable
             result_items = self._enrich_with_full_details(listed) if fetch_full else listed
 
         self.module.exit_json(changed=False, replication_groups=result_items)
