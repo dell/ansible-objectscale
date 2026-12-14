@@ -3256,6 +3256,519 @@
 				}
 			}
 		},
+		"/vdc/admin/authnproviders/{id}": {
+			"get": {
+				"tags": [
+					"Auth Provider"
+				],
+				"summary": "Gets the details for the specified authentication provider",
+				"description": "Gets the details for the specified authentication provider.",
+				"operationId": "AuthProviderService_getProvider",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uri"
+						},
+						"description": "Authentication provider identifier URN"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Authentication provider details for the given identifier.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AuthProviderService_getProviderResponse"
+								},
+								"examples": {
+									"example_1": {
+										"value": {
+											"name": "ldap-configuration",
+											"id": "urn:storageos:AuthnProvider:72c88db9-2e7b-41f3-a1a4-1e3ff1fc2d6d:",
+											"link": {
+												"rel": "self",
+												"href": "/vdc/admin/authnproviders/urn:storageos:AuthnProvider:72c88db9-2e7b-41f3-a1a4-1e3ff1fc2d6d:"
+											},
+											"inactive": false,
+											"tags": [],
+											"mode": "ldap",
+											"domains": [
+												"tenant.domain"
+											],
+											"disable": false,
+											"creation_time": 1379170785677,
+											"search_filter": "uid=%U",
+											"search_base": "ou=People,DC=root,DC=com",
+											"search_attribute_key": "uid",
+											"manager_dn": "CN=Manager,DC=root,DC=com",
+											"group_attribute": "CN",
+											"server_urls": [
+												"ldap://192.168.0.10"
+											],
+											"group_whitelist_values": [
+												"*Admins*",
+												"*Test*"
+											],
+											"server_cert": "test_cert"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					}
+				}
+			},
+			"put": {
+				"tags": [
+					"Auth Provider"
+				],
+				"summary": "Updates an authentication provider with the specified attribute values",
+				"description": "Updates an authentication provider with the specified attribute values.",
+				"operationId": "AuthProviderService_updateProvider",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uri"
+						},
+						"description": "URN of the authentication provider to be updated"
+					},
+					{
+						"name": "allow_group_attr_change",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "string"
+						},
+						"description": "Set this field to true to allow modification of the group-attribute field"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Provider details with updated values",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AuthProviderService_updateProviderResponse"
+								},
+								"examples": {
+									"example_0": {
+										"value": {
+											"group_whitelist_value_changes": {
+												"remove": [
+													"*Review"
+												]
+											},
+											"group_object_class_changes": {
+												"add": [
+													"groupOfNames"
+												]
+											},
+											"group_member_attribute_changes": {
+												"add": [
+													"member"
+												]
+											},
+											"mode": "ldap",
+											"manager_dn": "CN=Manager,DC=domain,DC=com",
+											"manager_password": "secret",
+											"search_base": "DC=domain,DC=com",
+											"group_attribute": "CN"
+										}
+									},
+									"example_1": {
+										"value": {
+											"global": null,
+											"remote": null,
+											"vdc": null,
+											"name": "ECS LDAP",
+											"id": "urn:AuthProvider:80ae338d-16f5-4c5b-bf7c-ce429ef455ce",
+											"link": null,
+											"creation_time": null,
+											"inactive": null,
+											"tag": [],
+											"internal": null,
+											"mode": "ldap",
+											"domains": [
+												"domain.com"
+											],
+											"search_filter": "uid=%U",
+											"search_scope": "SUBTREE",
+											"search_base": "DC=domain,DC=com",
+											"manager_dn": "CN=Manager,DC=domain,DC=com",
+											"group_attribute": "CN",
+											"server_urls": [
+												"ldap://192.168.0.10:1389"
+											],
+											"group_whitelist_values": [
+												"*"
+											],
+											"group_object_classes": [
+												"groupOfNames"
+											],
+											"group_member_attributes": [
+												"member"
+											],
+											"disable": false,
+											"description": "ldap details",
+											"max_page_size": 0
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AuthProviderService_updateProviderRequest"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"tags": [
+					"Auth Provider"
+				],
+				"summary": "Deletes an authentication provider",
+				"description": "Deletes an authentication provider.",
+				"operationId": "AuthProviderService_deleteProvider",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uri"
+						},
+						"description": "URN of the authentication provider to be deleted"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Response indicating <b>Success</b> or <b>Failure</b> to delete authentication provider",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/vdc/admin/authnproviders": {
+			"get": {
+				"tags": [
+					"Auth Provider"
+				],
+				"summary": "Lists the configured authentication providers",
+				"description": "Lists the configured authentication providers.",
+				"operationId": "AuthProviderService_listProviders",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "Authentication provider list.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AuthProviderService_listProvidersResponse"
+								},
+								"examples": {
+									"example_1": {
+										"value": {
+											"authnprovider": [
+												{
+													"link": {
+														"rel": "self",
+														"href": "/vdc/admin/authnproviders/urn:storageos:AuthnProvider:222178f7-bffb-4bb7-80f5-d29f1585a6e3:"
+													},
+													"name": "provisioning",
+													"id": "urn:storageos:AuthnProvider:222178f7-bffb-4bb7-80f5-d29f1585a6e3:"
+												},
+												{
+													"link": {
+														"rel": "self",
+														"href": "/vdc/admin/authnproviders/urn:storageos:AuthnProvider:17252b44-1992-4d49-9241-8befab3979d4:"
+													},
+													"name": "multi-domain forest",
+													"id": "urn:storageos:AuthnProvider:17252b44-1992-4d49-9241-8befab3979d4:"
+												}
+											]
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"tags": [
+					"Auth Provider"
+				],
+				"summary": "Creates an authentication provider using the specified attributes",
+				"description": "Creates an authentication provider using the specified attributes. The submitted provider element values will be\n validated. The minimal set of parameters are: <ul>\n      <li>mode</li>\n      <li>server_urls</li>\n      <li>manager_dn</li>\n      <li>manager_password</li>\n      <li>domains</li>\n      <li>search_base</li>\n      <li>search_filter</li>\n      <li>group_attribute</li></ul>",
+				"operationId": "AuthProviderService_createProvider",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "Newly created provider details",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AuthProviderService_createProviderResponse"
+								},
+								"examples": {
+									"example_0": {
+										"value": {
+											"mode": "ldap",
+											"name": "ECS LDAP",
+											"description": "ldap details",
+											"server_urls": [
+												"ldap://192.168.0.10:1389"
+											],
+											"domains": [
+												"domain.com"
+											],
+											"group_whitelist_values": [
+												"*Admin*",
+												"*Test*"
+											],
+											"group_object_classes": [
+												"groupOfNames"
+											],
+											"group_member_attributes": [
+												"member"
+											],
+											"disable": "false",
+											"manager_dn": "CN=Manager,DC=domain,DC=com",
+											"manager_password": "secret",
+											"search_base": "DC=domain,DC=com",
+											"search_filter": "uid=%U",
+											"search_scope": "ONELEVEL",
+											"group_attribute": "CN"
+										}
+									},
+									"example_1": {
+										"value": {
+											"global": null,
+											"remote": null,
+											"vdc": null,
+											"name": "ECS LDAP",
+											"id": "urn:AuthProvider:ed6a4715-b499-4bd6-8980-ceab1add5928",
+											"link": null,
+											"creation_time": null,
+											"inactive": null,
+											"tag": [],
+											"internal": null,
+											"mode": "ldap",
+											"domains": [
+												"domain.com"
+											],
+											"search_filter": "uid=%U",
+											"search_scope": "ONELEVEL",
+											"search_base": "DC=domain,DC=com",
+											"manager_dn": "CN=Manager,DC=domain,DC=com",
+											"group_attribute": "CN",
+											"server_urls": [
+												"ldap://10.52.202.94:1389"
+											],
+											"group_whitelist_values": [
+												"*Admin*",
+												"*Test*"
+											],
+											"group_object_classes": [
+												"groupOfNames"
+											],
+											"group_member_attributes": [
+												"member"
+											],
+											"disable": false,
+											"description": "ldap details",
+											"max_page_size": 0
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Bad Request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Unauthorized",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/AuthProviderService_createProviderRequest"
+							}
+						}
+					}
+				}
+			}
+		},
 		"/object/users": {
 			"post": {
 				"tags": [
@@ -8018,7 +8531,7 @@
 								"examples": {
 									"example_1": {
 										"value": {
-											"secret_key_1": "iawfF9GFD7A4GeC9k9KniWArdZbtzofSC42Kcr1z",
+											"secret_key_1": "example-secret-key-1",
 											"key_timestamp_1": "2015-02-25 11:16:50.632",
 											"secret_key_2": "",
 											"key_timestamp_2": "",
@@ -8201,7 +8714,7 @@
 								"examples": {
 									"example_1": {
 										"value": {
-											"secret_key_1": "E3NLqO/uSK38WV2ZI9V5D95Kf7jq9u9N/8y1Q35H",
+											"secret_key_1": "example-secret-key-2",
 											"key_timestamp_1": "2015-02-25 11:16:52.998",
 											"secret_key_2": "",
 											"key_timestamp_2": "",
@@ -17007,6 +17520,700 @@
 					"internal": {
 						"type": "boolean",
 						"description": "Indicated whether the resource is an internal resource"
+					}
+				}
+			},
+			"AuthProviderService_getProviderResponse": {
+				"type": "object",
+				"properties": {
+					"description": {
+						"type": "string",
+						"description": "Description of the provider"
+					},
+					"disable": {
+						"type": "boolean",
+						"description": "Specifies if a provider is disabled or enabled.\n During the operation of the system, a disabled provider will exist but\n not be considered when authenticating principals."
+					},
+					"domains": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Active Directory domain names associated with this\n provider.  If the server_url points to an Active Directory forest\n global catalog server, each such element may be one of the many domains from the forest.\n For non Active Directory servers, domain represents a logical\n abstraction for this server which may not correspond to a network name."
+					},
+					"group_attribute": {
+						"type": "string",
+						"description": "Attribute for group search.  This is the attribute name that will be used to represent group membership."
+					},
+					"group_whitelist_values": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"group_object_classes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Names of LDAP Group Object Classes."
+					},
+					"group_member_attributes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Names of LDAP Group Member Attributes."
+					},
+					"manager_dn": {
+						"type": "string",
+						"description": "Distinguished Name for the bind user."
+					},
+					"max_page_size": {
+						"type": "integer",
+						"description": "Maximum number of results that the LDAP server will return on a single page."
+					},
+					"mode": {
+						"type": "string",
+						"description": "Type of provider.  Active Directory(AD) or generic LDAPv3 (LDAP)"
+					},
+					"search_base": {
+						"type": "string",
+						"description": "Search base from which the LDAP search will start when authenticating\n users.  See also: search_scope"
+					},
+					"search_filter": {
+						"type": "string",
+						"description": "Key value pair representing the search filter criteria."
+					},
+					"search_scope": {
+						"type": "string",
+						"description": "In conjunction with the search_base, the search_scope indicates how many\n levels below the base the search can continue."
+					},
+					"server_urls": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Valid LDAP or LDAPS URL strings."
+					},
+					"name": {
+						"type": "string",
+						"description": "Name assigned to this resource in ECS. The resource name is set by\n a user and can be changed at any time. It is not a unique identifier."
+					},
+					"id": {
+						"type": "string",
+						"format": "uri",
+						"description": "Identifier that is generated by ECS when the resource is created.\n The resource Id is guaranteed to be unique  and  immutable across all\n virtual data centers for all time."
+					},
+					"link": {
+						"$ref": "#/components/schemas/Link"
+					},
+					"creation_time": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Timestamp that shows when this resource was created in ECS"
+					},
+					"tags": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Keywords and labels that can be added by a user to a resource\n to make it easy to find when doing a search."
+					},
+					"inactive": {
+						"type": "boolean",
+						"description": "Indicates whether the resource is inactive. When a user removes\n a resource, the resource is put in this state before\n it is removed from the ECS database."
+					},
+					"global": {
+						"type": "boolean",
+						"description": "Indicates whether the resource is global."
+					},
+					"remote": {
+						"type": "boolean",
+						"description": "Indicates whether the resource is remote."
+					},
+					"vdc": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string",
+								"format": "uri",
+								"description": "Id of the related object"
+							},
+							"link": {
+								"type": "object",
+								"properties": {
+									"rel": {
+										"type": "string",
+										"description": "Relationship type of the hyperlink"
+									},
+									"href": {
+										"type": "string",
+										"description": "Hyperlink URL to the related resource"
+									}
+								},
+								"description": "Hyperlink to the related object"
+							}
+						}
+					},
+					"internal": {
+						"type": "boolean",
+						"description": "Indicates whether the resource is an internal resource."
+					}
+				}
+			},
+			"AuthProviderService_listProvidersResponse": {
+				"type": "object",
+				"properties": {
+					"authnprovider": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"name": {
+									"type": "string",
+									"description": "Name of the resource"
+								},
+								"id": {
+									"type": "string",
+									"format": "uri",
+									"description": "Id of the related object"
+								},
+								"link": {
+									"type": "object",
+									"properties": {
+										"rel": {
+											"type": "string",
+											"description": "Relationship type of the hyperlink"
+										},
+										"href": {
+											"type": "string",
+											"description": "Hyperlink URL to the related resource"
+										}
+									},
+									"description": "Hyperlink to the related object"
+								}
+							}
+						}
+					}
+				}
+			},
+			"AuthProviderService_createProviderRequest": {
+				"type": "object",
+				"properties": {
+					"server_urls": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Valid LDAP or LDAPS URL strings."
+					},
+					"domains": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Active Directory domain names associated with this\n provider.  If the server_url points to a Active Directory forest\n global catalog server, you may specify all or a subset of the forest's\n domains which this provider needs to interact with.\n For non Active Directory servers, domain represents a logical\n abstraction for this server which may not correspond to a network name."
+					},
+					"group_whitelist_values": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Names of the groups to be included when querying Active Directory\n for group membership information about a user or group.  If the White List\n is set to a value, the provider will only receive group membership information\n about the groups matched by the value.  If the White List is empty, all group\n membership information will be retrieved.  (blank == \"*\")."
+					},
+					"group_object_classes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Names of LDAP Group Object Classes."
+					},
+					"group_member_attributes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Names of LDAP Group Member Attributes."
+					},
+					"mode": {
+						"type": "string",
+						"description": "Type of provider.  Active Directory(AD) or generic LDAPv3 (LDAP)"
+					},
+					"name": {
+						"type": "string",
+						"description": "Name of the provider"
+					},
+					"description": {
+						"type": "string",
+						"description": "Description of the provider"
+					},
+					"disable": {
+						"type": "boolean",
+						"description": "Specifies if a provider is disabled or enabled.\n During provider creation or update, if disable is set to false,\n a basic connectivity test will be performed against the LDAP/AD server.\n If the disable parameter is set to true, no validation will be done and\n the provider will be added/updated as long as the parameters are\n syntactically correct.\n During the operation of the system, a disabled provider will exist but\n not be considered when authenticating principals."
+					},
+					"manager_dn": {
+						"type": "string",
+						"description": "Distinguished Name for the bind user."
+					},
+					"manager_password": {
+						"type": "string",
+						"description": "Password for the manager DN \"bind\" user."
+					},
+					"search_base": {
+						"type": "string",
+						"description": "Search base from which the LDAP search will start when authenticating\n users.  See also: search_scope"
+					},
+					"search_filter": {
+						"type": "string",
+						"description": "Key value pair representing the search filter criteria."
+					},
+					"search_scope": {
+						"type": "string",
+						"description": "In conjunction with the search_base, the search_scope indicates how many\n levels below the base the search can continue."
+					},
+					"group_attribute": {
+						"type": "string",
+						"description": "Attribute for group search.  This is the attribute name that will be used to represent group membership.\n Once set during creation of the provider, the value for this parameter cannot be changed."
+					},
+					"max_page_size": {
+						"type": "integer",
+						"description": "Maximum number of results that the LDAP server will return on a single page."
+					},
+					"validate_certificates": {
+						"type": "boolean",
+						"description": "Whether or not to validate certificates when LDAPS is used."
+					}
+				}
+			},
+			"AuthProviderService_createProviderResponse": {
+				"type": "object",
+				"properties": {
+					"description": {
+						"type": "string",
+						"description": "Description of the provider"
+					},
+					"disable": {
+						"type": "boolean",
+						"description": "Specifies if a provider is disabled or enabled.\n During the operation of the system, a disabled provider will exist but\n not be considered when authenticating principals."
+					},
+					"domains": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Active Directory domain names associated with this\n provider.  If the server_url points to an Active Directory forest\n global catalog server, each such element may be one of the many domains from the forest.\n For non Active Directory servers, domain represents a logical\n abstraction for this server which may not correspond to a network name."
+					},
+					"group_attribute": {
+						"type": "string",
+						"description": "Attribute for group search.  This is the attribute name that will be used to represent group membership."
+					},
+					"group_whitelist_values": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"group_object_classes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Names of LDAP Group Object Classes."
+					},
+					"group_member_attributes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Names of LDAP Group Member Attributes."
+					},
+					"manager_dn": {
+						"type": "string",
+						"description": "Distinguished Name for the bind user."
+					},
+					"max_page_size": {
+						"type": "integer",
+						"description": "Maximum number of results that the LDAP server will return on a single page."
+					},
+					"mode": {
+						"type": "string",
+						"description": "Type of provider.  Active Directory(AD) or generic LDAPv3 (LDAP)"
+					},
+					"search_base": {
+						"type": "string",
+						"description": "Search base from which the LDAP search will start when authenticating\n users.  See also: search_scope"
+					},
+					"search_filter": {
+						"type": "string",
+						"description": "Key value pair representing the search filter criteria."
+					},
+					"search_scope": {
+						"type": "string",
+						"description": "In conjunction with the search_base, the search_scope indicates how many\n levels below the base the search can continue."
+					},
+					"server_urls": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Valid LDAP or LDAPS URL strings."
+					},
+					"name": {
+						"type": "string",
+						"description": "Name assigned to this resource in ECS. The resource name is set by\n a user and can be changed at any time. It is not a unique identifier."
+					},
+					"id": {
+						"type": "string",
+						"format": "uri",
+						"description": "Identifier that is generated by ECS when the resource is created.\n The resource Id is guaranteed to be unique  and  immutable across all\n virtual data centers for all time."
+					},
+					"link": {
+						"$ref": "#/components/schemas/Link"
+					},
+					"creation_time": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Timestamp that shows when this resource was created in ECS"
+					},
+					"tags": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Keywords and labels that can be added by a user to a resource\n to make it easy to find when doing a search."
+					},
+					"inactive": {
+						"type": "boolean",
+						"description": "Indicates whether the resource is inactive. When a user removes\n a resource, the resource is put in this state before\n it is removed from the ECS database."
+					},
+					"global": {
+						"type": "boolean",
+						"description": "Indicates whether the resource is global."
+					},
+					"remote": {
+						"type": "boolean",
+						"description": "Indicates whether the resource is remote."
+					},
+					"vdc": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string",
+								"format": "uri",
+								"description": "Id of the related object"
+							},
+							"link": {
+								"type": "object",
+								"properties": {
+									"rel": {
+										"type": "string",
+										"description": "Relationship type of the hyperlink"
+									},
+									"href": {
+										"type": "string",
+										"description": "Hyperlink URL to the related resource"
+									}
+								},
+								"description": "Hyperlink to the related object"
+							}
+						}
+					},
+					"internal": {
+						"type": "boolean",
+						"description": "Indicates whether the resource is an internal resource."
+					}
+				}
+			},
+			"AuthProviderService_updateProviderRequest": {
+				"type": "object",
+				"properties": {
+					"server_url_changes": {
+						"type": "object",
+						"properties": {
+							"add": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Values to add."
+							},
+							"remove": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Values to remove."
+							}
+						},
+						"description": "Values to add and remove."
+					},
+					"domain_changes": {
+						"type": "object",
+						"properties": {
+							"add": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Values to add."
+							},
+							"remove": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Values to remove."
+							}
+						},
+						"description": "Values to add and remove."
+					},
+					"group_whitelist_value_changes": {
+						"type": "object",
+						"properties": {
+							"add": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Values to add."
+							},
+							"remove": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Values to remove."
+							}
+						},
+						"description": "Values to add and remove."
+					},
+					"group_object_class_changes": {
+						"type": "object",
+						"properties": {
+							"add": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Values to add."
+							},
+							"remove": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Values to remove."
+							}
+						},
+						"description": "Values to add and remove."
+					},
+					"group_member_attribute_changes": {
+						"type": "object",
+						"properties": {
+							"add": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Values to add."
+							},
+							"remove": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								},
+								"description": "Values to remove."
+							}
+						},
+						"description": "Values to add and remove."
+					},
+					"mode": {
+						"type": "string",
+						"description": "Type of provider.  Active Directory(AD) or generic LDAPv3 (LDAP)"
+					},
+					"name": {
+						"type": "string",
+						"description": "Name of the provider"
+					},
+					"description": {
+						"type": "string",
+						"description": "Description of the provider"
+					},
+					"disable": {
+						"type": "boolean",
+						"description": "Specifies if a provider is disabled or enabled.\n During provider creation or update, if disable is set to false,\n a basic connectivity test will be performed against the LDAP/AD server.\n If the disable parameter is set to true, no validation will be done and\n the provider will be added/updated as long as the parameters are\n syntactically correct.\n During the operation of the system, a disabled provider will exist but\n not be considered when authenticating principals."
+					},
+					"manager_dn": {
+						"type": "string",
+						"description": "Distinguished Name for the bind user."
+					},
+					"manager_password": {
+						"type": "string",
+						"description": "Password for the manager DN \"bind\" user."
+					},
+					"search_base": {
+						"type": "string",
+						"description": "Search base from which the LDAP search will start when authenticating\n users.  See also: search_scope"
+					},
+					"search_filter": {
+						"type": "string",
+						"description": "Key value pair representing the search filter criteria."
+					},
+					"search_scope": {
+						"type": "string",
+						"description": "In conjunction with the search_base, the search_scope indicates how many\n levels below the base the search can continue."
+					},
+					"group_attribute": {
+						"type": "string",
+						"description": "Attribute for group search.  This is the attribute name that will be used to represent group membership.\n Once set during creation of the provider, the value for this parameter cannot be changed."
+					},
+					"max_page_size": {
+						"type": "integer",
+						"description": "Maximum number of results that the LDAP server will return on a single page."
+					},
+					"validate_certificates": {
+						"type": "boolean",
+						"description": "Whether or not to validate certificates when LDAPS is used."
+					}
+				}
+			},
+			"AuthProviderService_updateProviderResponse": {
+				"type": "object",
+				"properties": {
+					"description": {
+						"type": "string",
+						"description": "Description of the provider"
+					},
+					"disable": {
+						"type": "boolean",
+						"description": "Specifies if a provider is disabled or enabled.\n During the operation of the system, a disabled provider will exist but\n not be considered when authenticating principals."
+					},
+					"domains": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Active Directory domain names associated with this\n provider.  If the server_url points to an Active Directory forest\n global catalog server, each such element may be one of the many domains from the forest.\n For non Active Directory servers, domain represents a logical\n abstraction for this server which may not correspond to a network name."
+					},
+					"group_attribute": {
+						"type": "string",
+						"description": "Attribute for group search.  This is the attribute name that will be used to represent group membership."
+					},
+					"group_whitelist_values": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"group_object_classes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Names of LDAP Group Object Classes."
+					},
+					"group_member_attributes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Names of LDAP Group Member Attributes."
+					},
+					"manager_dn": {
+						"type": "string",
+						"description": "Distinguished Name for the bind user."
+					},
+					"max_page_size": {
+						"type": "integer",
+						"description": "Maximum number of results that the LDAP server will return on a single page."
+					},
+					"mode": {
+						"type": "string",
+						"description": "Type of provider.  Active Directory(AD) or generic LDAPv3 (LDAP)"
+					},
+					"search_base": {
+						"type": "string",
+						"description": "Search base from which the LDAP search will start when authenticating\n users.  See also: search_scope"
+					},
+					"search_filter": {
+						"type": "string",
+						"description": "Key value pair representing the search filter criteria."
+					},
+					"search_scope": {
+						"type": "string",
+						"description": "In conjunction with the search_base, the search_scope indicates how many\n levels below the base the search can continue."
+					},
+					"server_urls": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Valid LDAP or LDAPS URL strings."
+					},
+					"name": {
+						"type": "string",
+						"description": "Name assigned to this resource in ECS. The resource name is set by\n a user and can be changed at any time. It is not a unique identifier."
+					},
+					"id": {
+						"type": "string",
+						"format": "uri",
+						"description": "Identifier that is generated by ECS when the resource is created.\n The resource Id is guaranteed to be unique  and  immutable across all\n virtual data centers for all time."
+					},
+					"link": {
+						"$ref": "#/components/schemas/Link"
+					},
+					"creation_time": {
+						"type": "integer",
+						"format": "int64",
+						"description": "Timestamp that shows when this resource was created in ECS"
+					},
+					"tags": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Keywords and labels that can be added by a user to a resource\n to make it easy to find when doing a search."
+					},
+					"inactive": {
+						"type": "boolean",
+						"description": "Indicates whether the resource is inactive. When a user removes\n a resource, the resource is put in this state before\n it is removed from the ECS database."
+					},
+					"global": {
+						"type": "boolean",
+						"description": "Indicates whether the resource is global."
+					},
+					"remote": {
+						"type": "boolean",
+						"description": "Indicates whether the resource is remote."
+					},
+					"vdc": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string",
+								"format": "uri",
+								"description": "Id of the related object"
+							},
+							"link": {
+								"type": "object",
+								"properties": {
+									"rel": {
+										"type": "string",
+										"description": "Relationship type of the hyperlink"
+									},
+									"href": {
+										"type": "string",
+										"description": "Hyperlink URL to the related resource"
+									}
+								},
+								"description": "Hyperlink to the related object"
+							}
+						}
+					},
+					"internal": {
+						"type": "boolean",
+						"description": "Indicates whether the resource is an internal resource."
 					}
 				}
 			},

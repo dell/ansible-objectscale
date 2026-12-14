@@ -1,3 +1,4 @@
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright (c) 2025 Dell Inc., or its subsidiaries. All Rights Reserved.
 
 # Licensed under the Mozilla Public License Version 2.0 (the "License");
@@ -157,4 +158,8 @@ RequiredAPIs = [
     "/vdc/users",
     "/vdc/users/{userid}",
     "/vdc/users/{userid}/deactivate",
+
+    # Authentication Provider API endpoints
+    "/vdc/admin/authnproviders",
+    "/vdc/admin/authnproviders/{id}",
 ]

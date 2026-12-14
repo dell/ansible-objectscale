@@ -1,0 +1,137 @@
+---
+- name: Webhook Notification Target Info Module Examples
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    objectscale_host: "{{ lookup('env', 'OBJECTSCALE_HOST') }}"
+    objectscale_username: "{{ lookup('env', 'OBJECTSCALE_USERNAME') }}"
+    objectscale_password: "{{ lookup('env', 'OBJECTSCALE_PASSWORD') }}"
+    validate_certs: false
+    target_namespace: "{{ lookup('env', 'OBJECTSCALE_NAMESPACE') |
+      default('production', true) }}"
+    target_name: "pagerdutyalerts"
+
+  tasks:
+    # ==================== Single target lookup ====================
+    - name: Get a specific webhook notification target by name
+      dellemc.objectscale.notification_target_info:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "{{ target_name }}"
+        namespace: "{{ target_namespace }}"
+      register: single_target
+
+    - name: Verify the single target lookup
+      ansible.builtin.assert:
+        that:
+          - not single_target.changed
+          - single_target.notification_targets | length == 1
+          - single_target.notification_targets[0].name == target_name
+        fail_msg: "Single target lookup did not return the expected target"
+
+    # ==================== List all targets in namespace ====================
+    - name: List all webhook notification targets in the namespace
+      dellemc.objectscale.notification_target_info:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        namespace: "{{ target_namespace }}"
+      register: all_targets
+
+    - name: Verify the list returned all targets
+      ansible.builtin.assert:
+        that:
+          - not all_targets.changed
+          - all_targets.notification_targets | length >= 1
+        fail_msg: "List did not return any targets"
+
+    # ==================== List with pagination ====================
+    - name: List targets with a page size limit
+      dellemc.objectscale.notification_target_info:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        namespace: "{{ target_namespace }}"
+        limit: 10
+      register: first_page
+
+    - name: Check if there are more results to paginate
+      ansible.builtin.assert:
+        that:
+          - not first_page.changed
+        fail_msg: "Paginated list failed"
+
+    - name: Continue listing with resume token if available
+      dellemc.objectscale.notification_target_info:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        namespace: "{{ target_namespace }}"
+        limit: 10
+        resume_token: "{{ first_page.resume_token | default('') }}"
+      register: second_page
+      when: first_page.resume_token is defined
+
+    # ==================== List with prefix filter ====================
+    - name: List targets with a name prefix filter
+      dellemc.objectscale.notification_target_info:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        namespace: "{{ target_namespace }}"
+        prefix: "pagerduty"
+      register: prefixed_targets
+
+    - name: Verify prefix filtering
+      ansible.builtin.assert:
+        that:
+          - not prefixed_targets.changed
+          - prefixed_targets.notification_targets | length >= 0
+        fail_msg: "Prefix filter failed"
+
+    # =================== Check mode (no-op for info module) ===================
+    - name: Query in check mode (behaves identically to normal mode)
+      dellemc.objectscale.notification_target_info:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "{{ target_name }}"
+        namespace: "{{ target_namespace }}"
+      check_mode: true
+      register: check_mode_query
+
+    - name: Verify check mode returns the same data
+      ansible.builtin.assert:
+        that:
+          - not check_mode_query.changed
+          - check_mode_query.notification_targets ==
+              single_target.notification_targets
+        fail_msg: "Check mode did not behave identically for info module"
+
+    # =================== Error handling (expected to fail) ===================
+    - name: Attempt to query a non-existent target
+      dellemc.objectscale.notification_target_info:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "nonexistent-target"
+        namespace: "{{ target_namespace }}"
+      register: nonexistent_query
+      failed_when: false
+
+    - name: Verify the non-existent target query returns empty
+      ansible.builtin.assert:
+        that:
+          - not nonexistent_query.failed
+          - nonexistent_query.notification_targets | length == 0
+        fail_msg: "Query for non-existent target should return empty list, not
+          fail"

@@ -1,5 +1,55 @@
+---
 ancestor: null
 releases:
+  1.1.0:
+    changes:
+      bugfixes:
+        - >-
+          iam_user - inline_policies no longer fails with MalformedPolicyDocument;
+          the policy document was URL-encoded twice before it was sent
+        - >-
+          iam_role_info - listing all roles (no role_name) no longer fails with
+          "Listing IAM roles failed with error: 'ListRolesResult'"
+      minor_changes:
+        - Added support for ObjectScale 4.4.
+        - Add notification_target module for managing webhook notification
+          targets (create, update, delete) on Dell ObjectScale
+        - Add notification_target_info module for querying webhook
+          notification targets on Dell ObjectScale
+        - Add authn_provider module for managing LDAP and Active Directory
+          authentication providers on Dell ObjectScale
+        - Add authn_provider_info module for querying LDAP and Active Directory
+          authentication providers on Dell ObjectScale
+        - Security settings modules for password rules, account lockout,
+          session management and the user agreement banner
+        - >-
+          security_config validates every value against the ObjectScale 4.4
+          Administration Guide limits before changing anything, is idempotent,
+          and supports check mode and diff mode
+        - security_config and security_config_info return a timing dictionary
+          with the duration in seconds of the login, each call and the module
+          total
+    modules:
+      - description: Manage LDAP/AD authentication providers on Dell ObjectScale
+        name: authn_provider
+        namespace: ''
+      - description: Gathers information about LDAP/AD authentication
+          providers on Dell ObjectScale
+        name: authn_provider_info
+        namespace: ''
+      - description: Manage webhook notification targets on Dell ObjectScale
+        name: notification_target
+        namespace: ''
+      - description: Query webhook notification targets on Dell ObjectScale
+        name: notification_target_info
+        namespace: ''
+      - description: Configure ObjectScale security settings
+        name: security_config
+        namespace: ''
+      - description: Get ObjectScale security settings
+        name: security_config_info
+        namespace: ''
+    release_date: '2026-12-10'
   1.0.0:
     changes:
       minor_changes:

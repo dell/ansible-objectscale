@@ -1,0 +1,330 @@
+---
+# Examples for dellemc.objectscale.authn_provider (LDAP/AD authentication
+# providers).
+#
+# Connection and directory details come from environment variables (or -e
+# overrides):
+#   OBJECTSCALE_HOST, OBJECTSCALE_PORT (default 4443), OBJECTSCALE_USERNAME,
+#   OBJECTSCALE_PASSWORD
+#   LDAP_SERVER_URL, LDAP_DOMAIN, LDAP_MANAGER_DN, LDAP_MANAGER_PASSWORD,
+#   LDAP_SEARCH_BASE, LDAP_SEARCH_FILTER (default uid=%U)
+#   AD_SERVER_URL, AD_DOMAIN, AD_MANAGER_DN, AD_MANAGER_PASSWORD,
+#   AD_SEARCH_BASE, AD_SEARCH_FILTER (default sAMAccountName=%U),
+#   AD_DISABLE (default false; set true to create the AD provider without the
+#   connectivity test when ObjectScale cannot reach the AD server)
+- name: Authentication Provider Management Examples
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    objectscale_host: "{{ lookup('env', 'OBJECTSCALE_HOST') }}"
+    objectscale_port: "{{ lookup('env', 'OBJECTSCALE_PORT') | default(4443,
+      true) }}"
+    objectscale_username: "{{ lookup('env', 'OBJECTSCALE_USERNAME') }}"
+    objectscale_password: "{{ lookup('env', 'OBJECTSCALE_PASSWORD') }}"
+    validate_certs: false
+    ldap_provider_name: "authn-example-ldap"
+    ldap_server_url: "{{ lookup('env', 'LDAP_SERVER_URL') }}"
+    ldap_domain: "{{ lookup('env', 'LDAP_DOMAIN') }}"
+    ldap_manager_dn: "{{ lookup('env', 'LDAP_MANAGER_DN') }}"
+    ldap_manager_password: "{{ lookup('env', 'LDAP_MANAGER_PASSWORD') }}"
+    ldap_search_base: "{{ lookup('env', 'LDAP_SEARCH_BASE') }}"
+    ldap_search_filter: "{{ lookup('env', 'LDAP_SEARCH_FILTER') |
+      default('uid=%U', true) }}"
+    ad_provider_name: "authn-example-ad"
+    ad_server_url: "{{ lookup('env', 'AD_SERVER_URL') }}"
+    ad_domain: "{{ lookup('env', 'AD_DOMAIN') }}"
+    ad_manager_dn: "{{ lookup('env', 'AD_MANAGER_DN') }}"
+    ad_manager_password: "{{ lookup('env', 'AD_MANAGER_PASSWORD') }}"
+    ad_search_base: "{{ lookup('env', 'AD_SEARCH_BASE') }}"
+    ad_search_filter: "{{ lookup('env', 'AD_SEARCH_FILTER') |
+      default('sAMAccountName=%U', true) }}"
+    ad_disable: "{{ lookup('env', 'AD_DISABLE') |
+      default(false, true) | bool }}"
+
+  tasks:
+    - name: Authentication provider lifecycle
+      block:
+        # ==================== LDAP provider ====================
+        - name: Create an LDAP provider (ObjectScale tests connectivity because
+            disable is false)
+          dellemc.objectscale.authn_provider:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_port: "{{ objectscale_port }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            name: "{{ ldap_provider_name }}"
+            description: Example LDAP provider
+            mode: ldap
+            server_urls:
+              - "{{ ldap_server_url }}"
+            domains:
+              - "{{ ldap_domain }}"
+            manager_dn: "{{ ldap_manager_dn }}"
+            manager_password: "{{ ldap_manager_password }}"
+            search_base: "{{ ldap_search_base }}"
+            # %U is replaced with the name the user logs in with
+            search_filter: "{{ ldap_search_filter }}"
+            # ONELEVEL searches only directly under search_base; SUBTREE
+            # searches below it too
+            search_scope: SUBTREE
+            # group_attribute cannot be changed after create (delete and
+            # recreate instead)
+            group_attribute: CN
+            # Certificate validation applies to ldaps:// server URLs
+            validate_certificates: true
+            # false = enabled: ObjectScale tests connectivity (bind with
+            # manager_dn) on create and update
+            disable: false
+            state: present
+          register: ldap_created
+
+        - name: Verify the LDAP provider was created
+          ansible.builtin.assert:
+            that:
+              - ldap_created.changed
+              - ldap_created.authn_provider_details.name == ldap_provider_name
+              - "'manager_password' not in ldap_created.authn_provider_details"
+            fail_msg: "LDAP provider was not created"
+
+        - name: Idempotence check - re-run without manager_password (nothing is
+            sent)
+          dellemc.objectscale.authn_provider:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_port: "{{ objectscale_port }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            name: "{{ ldap_provider_name }}"
+            search_base: "{{ ldap_search_base }}"
+            search_scope: SUBTREE
+          register: ldap_idem
+
+        - name: Assert idempotence
+          ansible.builtin.assert:
+            that:
+              - not ldap_idem.changed
+            fail_msg: "LDAP provider re-run was not idempotent"
+
+        - name: Preview a search_base change in check mode with a diff (nothing
+            is changed)
+          dellemc.objectscale.authn_provider:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_port: "{{ objectscale_port }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            name: "{{ ldap_provider_name }}"
+            search_base: "OU=People,{{ ldap_search_base }}"
+            manager_password: "{{ ldap_manager_password }}"
+          check_mode: true
+          diff: true
+          register: ldap_preview
+
+        - name: Verify the preview reports the change
+          ansible.builtin.assert:
+            that:
+              - ldap_preview.changed
+              - ldap_preview.diff.before.search_base == ldap_search_base
+              - ldap_preview.diff.after.search_base == "OU=People," ~
+                  ldap_search_base
+              - ldap_preview.diff.after.manager_password == '<REDACTED>'
+
+        # An enabled provider is re-validated by ObjectScale on every update, so
+        # updates need
+        # manager_password.
+        - name: Converge the LDAP domains to exactly this list
+          dellemc.objectscale.authn_provider:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_port: "{{ objectscale_port }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            name: "{{ ldap_provider_name }}"
+            domains:
+              - "{{ ldap_domain }}"
+              - "emea.{{ ldap_domain }}"
+            manager_password: "{{ ldap_manager_password }}"
+          register: ldap_domains
+
+        - name: Verify the domains were converged
+          ansible.builtin.assert:
+            that:
+              - ldap_domains.changed
+              - ldap_domains.authn_provider_details.domains | sort ==
+                  [ldap_domain, "emea." ~ ldap_domain] | sort
+
+        # ==================== Error handling ====================
+        - name: Changing group_attribute is rejected; handle the failure
+          block:
+            - name: Try to change the immutable group_attribute
+              dellemc.objectscale.authn_provider:
+                objectscale_host: "{{ objectscale_host }}"
+                objectscale_port: "{{ objectscale_port }}"
+                objectscale_username: "{{ objectscale_username }}"
+                objectscale_password: "{{ objectscale_password }}"
+                validate_certs: "{{ validate_certs }}"
+                name: "{{ ldap_provider_name }}"
+                group_attribute: memberOf
+
+            - name: This point is reached only if the change was wrongly
+                accepted
+              ansible.builtin.fail:
+                msg: group_attribute change was not rejected
+          rescue:
+            - name: Explain the failure
+              ansible.builtin.debug:
+                msg: "Expected failure: {{ ansible_failed_result.msg }}"
+
+            - name: Verify the module explained the constraint
+              ansible.builtin.assert:
+                that:
+                  - "'group_attribute cannot be changed' in
+                      ansible_failed_result.msg"
+
+        - name: An invalid search_scope is rejected before any API call
+          dellemc.objectscale.authn_provider:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_port: "{{ objectscale_port }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            name: "{{ ldap_provider_name }}"
+            search_scope: DEEP
+          register: bad_scope
+          ignore_errors: true
+
+        - name: Verify the validation error
+          ansible.builtin.assert:
+            that:
+              - bad_scope.failed
+              - "'search_scope must be one of: ONELEVEL, SUBTREE' in
+                  bad_scope.msg"
+
+        # ==================== Active Directory provider ====================
+        - name: Create an AD provider with group search settings and a group
+            whitelist
+          dellemc.objectscale.authn_provider:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_port: "{{ objectscale_port }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            name: "{{ ad_provider_name }}"
+            description: Example Active Directory provider
+            mode: ad
+            server_urls:
+              - "{{ ad_server_url }}"
+            domains:
+              - "{{ ad_domain }}"
+            manager_dn: "{{ ad_manager_dn }}"
+            manager_password: "{{ ad_manager_password }}"
+            search_base: "{{ ad_search_base }}"
+            search_filter: "{{ ad_search_filter }}"
+            search_scope: SUBTREE
+            group_attribute: CN
+            # group_object_classes: LDAP object classes that identify group
+            # entries
+            group_object_classes:
+              - group
+            # group_member_attributes: attributes on a group entry that list its
+            # members
+            group_member_attributes:
+              - member
+            # Only matching groups grant access through management users mapped
+            # to AD groups;
+            # an empty whitelist takes all of a user's groups into account
+            group_whitelist_values:
+              - "*Admin*"
+              - "*Storage*"
+            # AD_DISABLE=true skips the connectivity test when the AD server is
+            # unreachable
+            disable: "{{ ad_disable }}"
+            state: present
+          register: ad_created
+
+        - name: Converge the AD group whitelist (adds Operators, removes
+            Storage)
+          dellemc.objectscale.authn_provider:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_port: "{{ objectscale_port }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            name: "{{ ad_provider_name }}"
+            group_whitelist_values:
+              - "*Admin*"
+              - "*Operators*"
+            manager_password: "{{ ad_manager_password }}"
+          diff: true
+          register: ad_whitelist
+
+        - name: Verify the AD provider and its whitelist
+          ansible.builtin.assert:
+            that:
+              - ad_created.changed
+              - ad_created.authn_provider_details.mode == 'ad'
+              - ad_whitelist.changed
+              - ad_whitelist.authn_provider_details.group_whitelist_values |
+                  sort == ['*Admin*', '*Operators*']
+
+        # ==================== Disable and delete ====================
+        - name: Disable the LDAP provider (no connectivity test, no
+            manager_password needed)
+          dellemc.objectscale.authn_provider:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_port: "{{ objectscale_port }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            name: "{{ ldap_provider_name }}"
+            disable: true
+          register: ldap_disabled
+
+        - name: Delete both providers
+          dellemc.objectscale.authn_provider:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_port: "{{ objectscale_port }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            name: "{{ item }}"
+            state: absent
+          loop:
+            - "{{ ldap_provider_name }}"
+            - "{{ ad_provider_name }}"
+          register: deleted
+
+        - name: Delete again (idempotent, nothing to delete)
+          dellemc.objectscale.authn_provider:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_port: "{{ objectscale_port }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            name: "{{ ldap_provider_name }}"
+            state: absent
+          register: deleted_again
+
+        - name: Verify disable and delete
+          ansible.builtin.assert:
+            that:
+              - ldap_disabled.authn_provider_details.disable
+              - deleted.results | map(attribute='changed') | list == [true,
+                  true]
+              - not deleted_again.changed
+
+      always:
+        - name: Clean up the example providers (runs even if a step failed)
+          dellemc.objectscale.authn_provider:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_port: "{{ objectscale_port }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            name: "{{ item }}"
+            state: absent
+          loop:
+            - "{{ ldap_provider_name }}"
+            - "{{ ad_provider_name }}"

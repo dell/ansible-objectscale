@@ -1,0 +1,300 @@
+---
+# Examples for the security_config module.
+#
+# WARNING: this playbook changes the security settings of the cluster it runs
+# against. Run it against a lab cluster. By default it reads the original
+# settings first and restores them at the end, even if a step fails (set
+# restore_original_settings to false to keep the example values).
+#
+# Credentials come from the environment, never from this file:
+#   export OBJECTSCALE_HOST=objectscale.example.com
+#   export OBJECTSCALE_USERNAME=admin
+#   export OBJECTSCALE_PASSWORD=...      (or use ansible-vault)
+#
+# The module hides objectscale_password from its output automatically.
+- name: Security Config Examples
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    objectscale_host: "{{ lookup('env', 'OBJECTSCALE_HOST') }}"
+    objectscale_username: "{{ lookup('env', 'OBJECTSCALE_USERNAME') }}"
+    objectscale_password: "{{ lookup('env', 'OBJECTSCALE_PASSWORD') }}"
+    validate_certs: false
+    restore_original_settings: true
+
+  tasks:
+    - name: Check that the connection details were provided
+      ansible.builtin.assert:
+        that:
+          - objectscale_host | length > 0
+          - objectscale_username | length > 0
+          - objectscale_password | length > 0
+        fail_msg: "Set OBJECTSCALE_HOST, OBJECTSCALE_USERNAME and
+          OBJECTSCALE_PASSWORD"
+      no_log: true
+
+    - name: Read the original settings so they can be restored later
+      dellemc.objectscale.security_config_info:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+      register: original
+
+    # Everything that changes the cluster runs inside this block. The restore is
+    # in 'always',
+    # so the original settings come back even when a step or an assertion fails;
+    # the play
+    # still reports the failure.
+    - name: Run the examples, then restore the original settings
+      block:
+        # =================== 1. Password complexity policy ===================
+        # Only the settings listed are compared and changed; all others stay as
+        # they are.
+        # Password rules take effect for passwords set after this change.
+        # Note: on ObjectScale 4.3, enabling the rules while your own password
+        # does not meet them
+        # marked that administrator as needing a password reset until the rules
+        # were turned off
+        # again. The restore at the end turns them off; use a compliant password
+        # for real use.
+        - name: Enforce a password complexity policy
+          dellemc.objectscale.security_config:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            password_rules_enabled: true
+            password_min_total_char_count: 12        # 8 to 256
+            # must not be below the minimum
+            password_max_total_char_count: 64
+            password_min_uppercase_char_count: 2
+            password_min_lowercase_char_count: 2
+            password_min_numeric_char_count: 2
+            password_min_special_char_count: 1
+            password_min_char_change: 4              # at least 3
+            password_expiry_days: 90
+            password_min_life_time_hours: 24
+            password_history_count: 10
+          register: password_policy
+
+        - name: Verify the password policy was applied
+          ansible.builtin.assert:
+            that:
+              - "password_policy.security_config.password_policy.\
+                  password_rules_enabled"
+              - "password_policy.security_config.password_policy.\
+                  password_min_total_char_count == 12"
+              - "password_policy.security_config.password_policy.\
+                  password_history_count == 10"
+
+        # ==================== 2. Session timeouts ====================
+        # The UI idle timeout must not exceed the session idle timeout.
+        - name: Harden session timeouts
+          dellemc.objectscale.security_config:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            session_max_idle_time_minutes: 30        # at least 15
+            # at least 10, not above the idle timeout
+            session_max_ui_idle_time_minutes: 20
+            session_max_active_count_per_user: 20    # at least 2
+            # API-only; not shown in the Portal
+            session_max_life_time_minutes: 480
+          register: sessions
+
+        - name: Verify the session settings
+          ansible.builtin.assert:
+            that:
+              - "sessions.security_config.session_management.\
+                  session_max_idle_time_minutes == 30"
+              - "sessions.security_config.session_management.\
+                  session_max_ui_idle_time_minutes == 20"
+
+        # ==================== 3. Account lockout ====================
+        - name: Configure account lockout
+          dellemc.objectscale.security_config:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            user_max_login_attempts: 5               # at least 3
+            user_inactive_lock_days: 60
+          register: lockout
+
+        - name: Verify the lockout settings
+          ansible.builtin.assert:
+            that:
+              - lockout.security_config.account_lockout.user_max_login_attempts
+                  == 5
+
+        # ==================== 4. User agreement banner ====================
+        # Up to 5000 characters. An empty string clears the banner.
+        - name: Set the login banner
+          dellemc.objectscale.security_config:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            user_agreement_text: "Authorized use only. Activity may be
+              monitored."
+          register: banner
+
+        - name: Verify the banner
+          ansible.builtin.assert:
+            that:
+              - banner.security_config.user_agreement.user_agreement_text ==
+                  "Authorized use only. Activity may be monitored."
+
+        # ================== 5. Combined compliance baseline ==================
+        # One task can change settings from every category.
+        - name: Apply a combined compliance baseline
+          dellemc.objectscale.security_config:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            password_rules_enabled: true
+            password_min_total_char_count: 14
+            password_expiry_days: 60
+            user_max_login_attempts: 4
+            session_max_idle_time_minutes: 20
+            session_max_ui_idle_time_minutes: 15
+            user_agreement_text: "Compliance baseline applied."
+          register: baseline
+
+        - name: Verify the baseline
+          ansible.builtin.assert:
+            that:
+              - "baseline.security_config.password_policy.\
+                  password_min_total_char_count == 14"
+              - baseline.security_config.account_lockout.user_max_login_attempts
+                  == 4
+              - "baseline.security_config.session_management.\
+                  session_max_idle_time_minutes == 20"
+
+        # ==================== 6. Check mode (dry run) ====================
+        # Reads the cluster, reports what would change and shows it with --diff,
+        # but
+        # changes nothing. The returned security_config is the state that would
+        # result.
+        - name: Preview a change without applying it
+          dellemc.objectscale.security_config:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            password_history_count: 12
+          check_mode: true
+          diff: true
+          register: dry_run
+
+        - name: Show what would change
+          ansible.builtin.debug:
+            var: dry_run.diff
+
+        - name: Confirm the dry run changed nothing
+          dellemc.objectscale.security_config_info:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+          register: after_dry_run
+
+        - name: Assert the preview reported a change but the cluster is
+            untouched
+          ansible.builtin.assert:
+            that:
+              - dry_run.changed
+              - dry_run.security_config.password_policy.password_history_count
+                  == 12
+              - "after_dry_run.security_config.password_policy.\
+                  password_history_count == 10"
+
+        # ==================== 7. Idempotency ====================
+        # Running the same task again changes nothing and sends no update.
+        - name: Apply the baseline again
+          dellemc.objectscale.security_config:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            password_rules_enabled: true
+            password_min_total_char_count: 14
+            password_expiry_days: 60
+            user_max_login_attempts: 4
+            session_max_idle_time_minutes: 20
+            session_max_ui_idle_time_minutes: 15
+            user_agreement_text: "Compliance baseline applied."
+          register: baseline_again
+
+        - name: Assert the second run reported no change
+          ansible.builtin.assert:
+            that:
+              - not baseline_again.changed
+
+        # ==================== Error example ====================
+        # Values are validated before anything is sent. This task is expected to
+        # fail.
+        - name: Try an out-of-range value (expected to fail)
+          dellemc.objectscale.security_config:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            password_min_total_char_count: 5
+          register: invalid
+          ignore_errors: true
+
+        - name: Show the validation message
+          ansible.builtin.assert:
+            that:
+              - invalid.failed
+              - "'must be >= 8' in invalid.msg"
+      always:
+        # ==================== Restore ====================
+        - name: Restore the original settings
+          dellemc.objectscale.security_config:
+            objectscale_host: "{{ objectscale_host }}"
+            objectscale_username: "{{ objectscale_username }}"
+            objectscale_password: "{{ objectscale_password }}"
+            validate_certs: "{{ validate_certs }}"
+            password_rules_enabled: "{{ original.security_config.\
+              password_policy.password_rules_enabled }}"
+            password_min_total_char_count: "{{ original.security_config.\
+              password_policy.password_min_total_char_count }}"
+            password_max_total_char_count: "{{ original.security_config.\
+              password_policy.password_max_total_char_count }}"
+            password_min_uppercase_char_count: "{{ original.security_config.\
+              password_policy.password_min_uppercase_char_count }}"
+            password_min_lowercase_char_count: "{{ original.security_config.\
+              password_policy.password_min_lowercase_char_count }}"
+            password_min_numeric_char_count: "{{ original.security_config.\
+              password_policy.password_min_numeric_char_count }}"
+            password_min_special_char_count: "{{ original.security_config.\
+              password_policy.password_min_special_char_count }}"
+            password_min_char_change: "{{ original.security_config.\
+              password_policy.password_min_char_change }}"
+            password_expiry_days: "{{ original.security_config.password_policy.\
+              password_expiry_days }}"
+            password_min_life_time_hours: "{{ original.security_config.\
+              password_policy.password_min_life_time_hours }}"
+            password_history_count: "{{ original.security_config.\
+              password_policy.password_history_count }}"
+            user_max_login_attempts: "{{ original.security_config.\
+              account_lockout.user_max_login_attempts }}"
+            user_inactive_lock_days: "{{ original.security_config.\
+              account_lockout.user_inactive_lock_days }}"
+            session_max_active_count_per_user: "{{ original.security_config.\
+              session_management.session_max_active_count_per_user }}"
+            session_max_life_time_minutes: "{{ original.security_config.\
+              session_management.session_max_life_time_minutes }}"
+            session_max_idle_time_minutes: "{{ original.security_config.\
+              session_management.session_max_idle_time_minutes }}"
+            session_max_ui_idle_time_minutes: "{{ original.security_config.\
+              session_management.session_max_ui_idle_time_minutes }}"
+            user_agreement_text: "{{ original.security_config.user_agreement.\
+              user_agreement_text }}"
+          when: restore_original_settings | bool

@@ -1,4 +1,5 @@
 #!/usr/bin/python
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright: (c) 2026, Dell Technologies
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
@@ -222,7 +223,6 @@ access_key:
 '''
 
 import json
-from urllib.parse import quote as url_encode
 from ansible.module_utils.basic import AnsibleModule
 from ansible_collections.dellemc.objectscale.plugins.module_utils \
     import utils
@@ -651,10 +651,9 @@ class IamUser(object):
                 if current_doc == doc:
                     continue
 
-            encoded_doc = url_encode(json.dumps(doc))
             self.iam_api.iam_service_put_user_policy(
                 policy_name=name,
-                policy_document=encoded_doc,
+                policy_document=json.dumps(doc),
                 user_name=user_name,
                 x_emc_namespace=self.namespace,
             )

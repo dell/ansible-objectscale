@@ -1,4 +1,5 @@
 #!/usr/bin/python
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright: (c) 2025, Dell Technologies
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
@@ -327,11 +328,12 @@ namespace_details:
 
 import json
 
-from typing import Any, Dict, List, Optional, TYPE_CHECKING
+from typing import Any, Dict, List, Optional
 from ansible.module_utils.basic import AnsibleModule
 from ansible_collections.dellemc.objectscale.plugins.module_utils \
     import utils
 from ansible_collections.dellemc.objectscale.plugins.module_utils.utils import HAS_OBJECTSCALE_CLIENT
+from ansible_collections.dellemc.objectscale.plugins.module_utils import client_compat  # noqa: E402
 
 try:
     from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client import api_client as objectscale_api_client
@@ -342,33 +344,6 @@ try:
     from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client import _stubs as objectscale_client_stubs
 except Exception:
     objectscale_client_stubs = None
-
-if TYPE_CHECKING:
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.api.namespace_api import NamespaceApi
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_create_namespace_request import (
-        NamespaceServiceCreateNamespaceRequest,
-    )
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_create_retention_class_request import (
-        NamespaceServiceCreateRetentionClassRequest,
-    )
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_get_namespace_response import (
-        NamespaceServiceGetNamespaceResponse,
-    )
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_get_namespace_quota_response import (
-        NamespaceServiceGetNamespaceQuotaResponse,
-    )
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_get_retention_classes_response import (
-        NamespaceServiceGetRetentionClassesResponse,
-    )
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_update_namespace_request import (
-        NamespaceServiceUpdateNamespaceRequest,
-    )
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_update_namespace_quota_request import (
-        NamespaceServiceUpdateNamespaceQuotaRequest,
-    )
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_update_retention_class_request import (
-        NamespaceServiceUpdateRetentionClassRequest,
-    )
 
 try:
     from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.api.namespace_api import NamespaceApi
@@ -413,52 +388,9 @@ class Namespace(object):
 
     @staticmethod
     def _ensure_client_stub_compatibility() -> None:
-        """Patch generated stubs for runtime compatibility when pydantic is absent.
+        client_compat.ensure_client_stub_compatibility(objectscale_api_client, objectscale_client_stubs)
 
-        In environments without pydantic, generated stubs may map SecretStr to str.
-        In that case, ApiClient treats normal strings as SecretStr and calls
-        get_secret_value() on them, which fails. This runtime guard keeps behavior
-        compatible without modifying generated module_utils code.
-        """
-        if objectscale_api_client is not None:
-            secret_str_cls = getattr(objectscale_api_client, 'SecretStr', None)
-            if secret_str_cls is str:
-                class _CompatSecretStr(str):
-                    def get_secret_value(self) -> str:
-                        return str(self)
-
-                objectscale_api_client.SecretStr = _CompatSecretStr
-
-        if objectscale_client_stubs is not None:
-            base_model_cls = getattr(objectscale_client_stubs, 'BaseModel', None)
-            if base_model_cls is not None and not hasattr(base_model_cls, 'model_dump'):
-                def _model_dump(self, *args, **kwargs):  # type: ignore[no-redef]
-                    data = getattr(self, '__dict__', None)
-                    if isinstance(data, dict):
-                        return dict(data)
-                    return {}
-
-                base_model_cls.model_dump = _model_dump
-
-    @staticmethod
-    def _build_api_payload(model_cls: Any, payload: Dict[str, Any]) -> Any:
-        """Build API payload compatible with real pydantic models and stub mode.
-
-        When generated client falls back to _stubs.BaseModel, model instances do
-        not preserve fields and produce empty payloads. In that mode, pass plain
-        dictionaries to the generated API client.
-        """
-        if model_cls is None:
-            return {k: v for k, v in payload.items() if v is not None}
-
-        base_cls = model_cls.__mro__[1] if len(model_cls.__mro__) > 1 else None
-        if base_cls is not None and base_cls.__module__.endswith('objectscale_client._stubs'):
-            return {k: v for k, v in payload.items() if v is not None}
-
-        try:
-            return model_cls.model_validate(payload)
-        except Exception:
-            return model_cls(**payload)
+    _build_api_payload = staticmethod(client_compat.build_api_payload)
 
     def __init__(self) -> None:
         """Define all parameters required by this module."""

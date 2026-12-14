@@ -1,4 +1,5 @@
 #!/usr/bin/python
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright: (c) 2026, Dell Technologies
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
@@ -233,6 +234,7 @@ from ansible.module_utils.basic import AnsibleModule
 from ansible_collections.dellemc.objectscale.plugins.module_utils \
     import utils
 from ansible_collections.dellemc.objectscale.plugins.module_utils.utils import HAS_OBJECTSCALE_CLIENT
+from ansible_collections.dellemc.objectscale.plugins.module_utils import iam_entity_common
 
 if TYPE_CHECKING:
     from ansible_collections.dellemc.objectscale.plugins.module_utils.iam_api import IamApi as IamApiType
@@ -254,26 +256,23 @@ class IamPolicyAttachment(object):
         self.module = AnsibleModule(
             argument_spec=self.module_params,
             supports_check_mode=True,
-            mutually_exclusive=[['user_name', 'group_name', 'role_name']],
-            required_one_of=[['user_name', 'group_name', 'role_name']],
+            mutually_exclusive=[iam_entity_common.ENTITY_NAME_PARAMS],
+            required_one_of=[iam_entity_common.ENTITY_NAME_PARAMS],
             required_if=[('state', 'present', ['policy_arns'])],
         )
 
-        if not HAS_OBJECTSCALE_CLIENT:
-            self.module.exit_json(
-                failed=True,
-                msg="The objectscale_client Python package is required. "
-                    "Install it with: pip install pydantic urllib3 python-dateutil"
-            )
+        connection = iam_entity_common.connect_iam(
+            self.module, HAS_OBJECTSCALE_CLIENT, IamApi, self._exit_failed)
+        if connection is None:
             return
-
-        try:
-            self.api_client = utils.get_objectscale_connection(self.module.params)
-            self.iam_api: IamApiType = IamApi(self.api_client)
-        except Exception as e:
-            self.module.exit_json(failed=True, msg="Failed to connect to ObjectScale: %s" % str(e))
+        self.api_client, iam_api = connection
+        self.iam_api: IamApiType = iam_api
 
         self.module.log('Connected to ObjectScale at %s' % self.module.params['objectscale_host'])
+
+    def _exit_failed(self, msg: str) -> None:
+        """Exit the module with failed=True and ``msg``."""
+        self.module.exit_json(failed=True, msg=msg)
 
     # ------------------------------------------------------------------
     # Entity determination
@@ -281,16 +280,7 @@ class IamPolicyAttachment(object):
 
     def determine_entity(self) -> Tuple[str, str]:
         """Determine the entity type and name from module params."""
-        params = self.module.params
-        if params.get('user_name'):
-            return 'user', params['user_name']
-        elif params.get('group_name'):
-            return 'group', params['group_name']
-        elif params.get('role_name'):
-            return 'role', params['role_name']
-        # Should never reach here due to required_one_of validation
-        self.module.exit_json(failed=True, msg="One of user_name, group_name, or role_name is required.")
-        return '', ''
+        return iam_entity_common.determine_entity(self.module.params, self._exit_failed)
 
     # ------------------------------------------------------------------
     # Read operations

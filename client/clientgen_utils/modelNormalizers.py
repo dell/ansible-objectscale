@@ -1,3 +1,4 @@
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright (c) 2025 Dell Inc., or its subsidiaries. All Rights Reserved.
 
 # Licensed under the Mozilla Public License Version 2.0 (the "License");
@@ -53,10 +54,47 @@ def _normalizeObjectScaleLink(json_obj: dict) -> dict:
     return json_obj
 
 
+_AUTH_PROVIDER_PLURAL_NAMES = {
+    "server_url": "server_urls",
+    "domain": "domains",
+    "group_whitelist_value": "group_whitelist_values",
+    "group_object_class": "group_object_classes",
+    "group_member_attribute": "group_member_attributes",
+    "tag": "tags",
+}
+
+
+def _normalizeAuthProviderModels(json_obj: dict) -> dict:
+    """
+    Align AuthProviderService schemas with the JSON the API actually sends and accepts.
+    The published schemas use the singular XML element names for array properties and
+    describe the *_changes objects as a single array, while the API examples (and the
+    wire format) use plural names and {"add": [...], "remove": [...]} change objects.
+    """
+    string_array = {"type": "array", "items": {"type": "string"}}
+    for name, schema in json_obj['components']['schemas'].items():
+        if not name.startswith("AuthProviderService_") or 'properties' not in schema:
+            continue
+        props = {}
+        for prop_name, prop in schema['properties'].items():
+            if prop_name.endswith("_changes"):
+                prop = {
+                    "type": "object",
+                    "properties": {
+                        "add": dict(string_array, description="Values to add."),
+                        "remove": dict(string_array, description="Values to remove."),
+                    },
+                    "description": prop.get("description", "Values to add and remove."),
+                }
+            props[_AUTH_PROVIDER_PLURAL_NAMES.get(prop_name, prop_name)] = prop
+        schema['properties'] = props
+    return json_obj
+
+
 def NormalizeObjectScaleModels(json_obj: dict) -> dict:
     """
     Normalize ObjectScale specific models.
-    Only Link normalization is needed for the namespace module.
     """
     ret = _normalizeObjectScaleLink(json_obj)
+    ret = _normalizeAuthProviderModels(ret)
     return ret

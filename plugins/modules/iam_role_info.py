@@ -1,4 +1,5 @@
 #!/usr/bin/python
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright: (c) 2026, Dell Technologies
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
@@ -181,7 +182,7 @@ iam_roles:
 '''
 
 import json
-from urllib.parse import unquote as url_decode
+from urllib.parse import unquote as url_decode, urlencode
 
 from ansible.module_utils.basic import AnsibleModule
 from ansible_collections.dellemc.objectscale.plugins.module_utils \
@@ -237,6 +238,20 @@ class IamRoleInfo(object):
             include_tags=dict(type='bool', required=False, default=False),
         )
 
+    def _raw_iam_request(self, query):
+        """POST an IAM action with the session token and return the raw HTTP response."""
+        base = self.iam_api.api_client.configuration.host
+        url = f"{base}/iam?{urlencode(query)}"
+        headers = {'Accept': 'application/json'}
+        token = self.iam_api.api_client.configuration.api_key.get('AuthToken')
+        if token:
+            headers['X-SDS-AUTH-TOKEN'] = token
+        if self.namespace:
+            headers['x-emc-namespace'] = self.namespace
+        resp = self.iam_api.api_client.rest_client.request('POST', url, headers=headers)
+        resp.read()  # Ensure response data is available
+        return resp
+
     def get_role(self, role_name):
         """Get a single IAM role by name.
 
@@ -247,20 +262,7 @@ class IamRoleInfo(object):
         try:
             # Use raw API call because the generated Pydantic model
             # can't properly deserialize the GetRoleResult.Role nested object
-            from urllib.parse import urlencode
-            base = self.iam_api.api_client.configuration.host
-            qs = urlencode({'Action': 'GetRole', 'RoleName': role_name})
-            url = f"{base}/iam?{qs}"
-            headers = {}
-            for key in ['AuthToken']:
-                token = self.iam_api.api_client.configuration.api_key.get(key)
-                if token:
-                    headers['X-SDS-AUTH-TOKEN'] = token
-            if self.namespace:
-                headers['x-emc-namespace'] = self.namespace
-            headers['Accept'] = 'application/json'
-            resp = self.iam_api.api_client.rest_client.request('POST', url, headers=headers)
-            resp.read()  # Ensure response data is available
+            resp = self._raw_iam_request({'Action': 'GetRole', 'RoleName': role_name})
             if resp.status >= 400:
                 raw_err = json.loads(resp.data.decode('utf-8')) if resp.data else {}
                 # Return None on 404 (role not found) - info modules should not fail
@@ -290,12 +292,15 @@ class IamRoleInfo(object):
             all_roles = []
             marker = None
             while True:
-                kwargs = dict(x_emc_namespace=self.namespace)
+                # Use raw API call because the generated ListRoles response
+                # model has no Roles field and drops the ListRolesResult object
+                query = {'Action': 'ListRoles'}
                 if marker:
-                    kwargs['marker'] = marker
-                response = self.iam_api.iam_service_list_roles(**kwargs)
-                result = response.to_dict()
-                list_result = result['ListRolesResult']
+                    query['Marker'] = marker
+                resp = self._raw_iam_request(query)
+                if resp.status >= 400:
+                    raise RuntimeError(resp.data.decode('utf-8') if resp.data else 'HTTP %s' % resp.status)
+                list_result = json.loads(resp.data.decode('utf-8')).get('ListRolesResult') or {}
                 roles = list_result.get('Roles') or []
                 all_roles.extend(roles)
                 if list_result.get('IsTruncated'):

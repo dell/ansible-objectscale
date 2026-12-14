@@ -1,4 +1,5 @@
 #!/usr/bin/python
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright: (c) 2026, Dell Technologies
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
@@ -193,24 +194,17 @@ diff:
 '''
 
 from ansible.module_utils.basic import AnsibleModule  # noqa: E402
-from ansible_collections.dellemc.objectscale.plugins.module_utils import utils  # noqa: E402
+# utils stays importable here: tests patch <module>.utils.get_objectscale_connection.
+from ansible_collections.dellemc.objectscale.plugins.module_utils import utils  # noqa: E402, F401  # pylint: disable=unused-import
 from ansible_collections.dellemc.objectscale.plugins.module_utils.utils import (  # noqa: E402
     HAS_OBJECTSCALE_CLIENT,
 )
 from ansible_collections.dellemc.objectscale.plugins.module_utils.vdc_keystore_api import (  # noqa: E402
     ObjectCertKeystoreApi,
-    fingerprint_chain,
-    validate_pem_certificate,
-    validate_pem_private_key,
 )
 from ansible_collections.dellemc.objectscale.plugins.module_utils.vdc_cert_common import (  # noqa: E402, E501
     ensure_client_stub_compatibility,
-    read_pem_param,
-    get_chain_metadata,
-    connect_keystore,
-    fetch_current_chain,
-    apply_certificate,
-    verify_and_get_details,
+    run_certificate_module,
 )
 
 # Keep module-level alias so existing tests that import
@@ -224,149 +218,10 @@ _DETAILS_KEY = "vdc_certificate_chain_details"
 
 def main():
     _ensure_client_stub_compatibility()
-
-    module_params = (
-        utils.get_objectscale_management_host_parameters()
+    run_certificate_module(
+        AnsibleModule, HAS_OBJECTSCALE_CLIENT, ObjectCertKeystoreApi,
+        _LABEL, _DETAILS_KEY,
     )
-    module_params.update(
-        state=dict(
-            type='str', choices=['present'],
-            default='present',
-        ),
-        private_key_path=dict(
-            type='path', required=False, no_log=False,
-        ),
-        private_key_content=dict(
-            type='str', required=False, no_log=True,
-        ),
-        certificate_chain_path=dict(
-            type='path', required=False, no_log=False,
-        ),
-        certificate_chain_content=dict(
-            type='str', required=False, no_log=False,
-        ),
-    )
-
-    module = AnsibleModule(
-        argument_spec=module_params,
-        supports_check_mode=True,
-        mutually_exclusive=[
-            ('private_key_path', 'private_key_content'),
-            (
-                'certificate_chain_path',
-                'certificate_chain_content',
-            ),
-        ],
-        required_one_of=[
-            ('private_key_path', 'private_key_content'),
-            (
-                'certificate_chain_path',
-                'certificate_chain_content',
-            ),
-        ],
-    )
-
-    if not HAS_OBJECTSCALE_CLIENT:
-        module.exit_json(
-            failed=True,
-            msg=(
-                "The objectscale_client Python package is "
-                "required. Install it with: pip install "
-                "pydantic urllib3 python-dateutil"
-            ),
-        )
-        return
-
-    # --- Read PEM inputs ---
-    private_key = read_pem_param(
-        module,
-        'private_key_path',
-        'private_key_content',
-    )
-    certificate_chain = read_pem_param(
-        module,
-        'certificate_chain_path',
-        'certificate_chain_content',
-    )
-
-    # --- Validate PEM format ---
-    if not validate_pem_private_key(private_key):
-        module.fail_json(
-            msg="FC-236: private_key contains no PEM block",
-        )
-    if not validate_pem_certificate(certificate_chain):
-        module.fail_json(
-            msg="FC-232: certificate_chain contains "
-            "no PEM blocks",
-        )
-
-    # --- Connect ---
-    keystore_api = connect_keystore(
-        module, ObjectCertKeystoreApi,
-    )
-
-    # --- Fetch current chain for idempotency ---
-    current = fetch_current_chain(
-        module, keystore_api, _LABEL,
-    )
-
-    current_chain = current.get('chain', '')
-    desired_fp = fingerprint_chain(certificate_chain)
-    current_fp = (
-        fingerprint_chain(current_chain)
-        if current_chain else ''
-    )
-
-    needs_change = desired_fp != current_fp
-
-    result = {'changed': False}
-
-    if not needs_change:
-        result[_DETAILS_KEY] = get_chain_metadata(
-            current_chain,
-        )
-        module.exit_json(**result)
-        return
-
-    # --- Check mode ---
-    if module.check_mode:
-        result['changed'] = True
-        if module._diff:
-            result['diff'] = {
-                'before': {'fingerprint': current_fp},
-                'after': {'fingerprint': desired_fp},
-            }
-        result[_DETAILS_KEY] = get_chain_metadata(
-            current_chain,
-        )
-        module.exit_json(**result)
-        return
-
-    # --- Apply change ---
-    put_response = apply_certificate(
-        module, keystore_api,
-        private_key, certificate_chain, _LABEL,
-    )
-
-    # --- Post-PUT verification ---
-    details = verify_and_get_details(
-        module, keystore_api, desired_fp, put_response,
-    )
-
-    result['changed'] = True
-    result[_DETAILS_KEY] = details
-
-    if module._diff:
-        result['diff'] = {
-            'before': {'fingerprint': current_fp},
-            'after': {
-                'fingerprint': details.get(
-                    'fingerprint', desired_fp,
-                ),
-            },
-        }
-
-    module.exit_json(**result)
 
 
 if __name__ == '__main__':  # pragma: no cover

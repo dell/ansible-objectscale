@@ -1,3 +1,4 @@
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright: (c) 2026, Dell Technologies
 # GNU General Public License v3.0+
 # (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
@@ -21,6 +22,8 @@ from ansible_collections.dellemc.objectscale.plugins.module_utils import (
 from ansible_collections.dellemc.objectscale.plugins.module_utils.vdc_keystore_api import (  # noqa: E501
     fingerprint_chain,
     parse_certificate_metadata,
+    validate_pem_certificate,
+    validate_pem_private_key,
 )
 
 try:
@@ -250,3 +253,167 @@ def verify_and_get_details(
     except Exception:
         new_chain = put_response.get('chain', '')
         return get_chain_metadata(new_chain, desired_fp)
+
+
+# ------------------------------------------------------------------
+# Module entry point shared by vdc_certificate and vdc_certificate_chain
+# ------------------------------------------------------------------
+
+def run_certificate_module(module_cls, has_client, keystore_api_cls,
+                           label, details_key):
+    """Run the shared certificate workflow for one keystore.
+
+    The caller passes its own AnsibleModule class, client-availability
+    flag and keystore API class so that each module keeps those names
+    at module level.
+
+    Args:
+        module_cls: AnsibleModule class used to build the module.
+        has_client: Whether the objectscale_client package is available.
+        keystore_api_cls: Keystore API class (VDC or Object-cert).
+        label: Keystore label used in messages.
+        details_key: Result key for the certificate details.
+    """
+
+    module_params = (
+        utils.get_objectscale_management_host_parameters()
+    )
+    module_params.update(
+        state=dict(
+            type='str', choices=['present'],
+            default='present',
+        ),
+        private_key_path=dict(
+            type='path', required=False, no_log=False,
+        ),
+        private_key_content=dict(
+            type='str', required=False, no_log=True,
+        ),
+        certificate_chain_path=dict(
+            type='path', required=False, no_log=False,
+        ),
+        certificate_chain_content=dict(
+            type='str', required=False, no_log=False,
+        ),
+    )
+
+    module = module_cls(
+        argument_spec=module_params,
+        supports_check_mode=True,
+        mutually_exclusive=[
+            ('private_key_path', 'private_key_content'),
+            (
+                'certificate_chain_path',
+                'certificate_chain_content',
+            ),
+        ],
+        required_one_of=[
+            ('private_key_path', 'private_key_content'),
+            (
+                'certificate_chain_path',
+                'certificate_chain_content',
+            ),
+        ],
+    )
+
+    if not has_client:
+        module.exit_json(
+            failed=True,
+            msg=(
+                "The objectscale_client Python package is "
+                "required. Install it with: pip install "
+                "pydantic urllib3 python-dateutil"
+            ),
+        )
+        return
+
+    # --- Read PEM inputs ---
+    private_key = read_pem_param(
+        module,
+        'private_key_path',
+        'private_key_content',
+    )
+    certificate_chain = read_pem_param(
+        module,
+        'certificate_chain_path',
+        'certificate_chain_content',
+    )
+
+    # --- Validate PEM format ---
+    if not validate_pem_private_key(private_key):
+        module.fail_json(
+            msg="FC-236: private_key contains no PEM block",
+        )
+    if not validate_pem_certificate(certificate_chain):
+        module.fail_json(
+            msg="FC-232: certificate_chain contains "
+            "no PEM blocks",
+        )
+
+    # --- Connect ---
+    keystore_api = connect_keystore(
+        module, keystore_api_cls,
+    )
+
+    # --- Fetch current chain for idempotency ---
+    current = fetch_current_chain(
+        module, keystore_api, label,
+    )
+
+    current_chain = current.get('chain', '')
+    desired_fp = fingerprint_chain(certificate_chain)
+    current_fp = (
+        fingerprint_chain(current_chain)
+        if current_chain else ''
+    )
+
+    needs_change = desired_fp != current_fp
+
+    result = {'changed': False}
+
+    if not needs_change:
+        result[details_key] = get_chain_metadata(
+            current_chain,
+        )
+        module.exit_json(**result)
+        return
+
+    # --- Check mode ---
+    if module.check_mode:
+        result['changed'] = True
+        if module._diff:
+            result['diff'] = {
+                'before': {'fingerprint': current_fp},
+                'after': {'fingerprint': desired_fp},
+            }
+        result[details_key] = get_chain_metadata(
+            current_chain,
+        )
+        module.exit_json(**result)
+        return
+
+    # --- Apply change ---
+    put_response = apply_certificate(
+        module, keystore_api,
+        private_key, certificate_chain, label,
+    )
+
+    # --- Post-PUT verification ---
+    details = verify_and_get_details(
+        module, keystore_api, desired_fp, put_response,
+    )
+
+    result['changed'] = True
+    result[details_key] = details
+
+    if module._diff:
+        result['diff'] = {
+            'before': {'fingerprint': current_fp},
+            'after': {
+                'fingerprint': details.get(
+                    'fingerprint', desired_fp,
+                ),
+            },
+        }
+
+    module.exit_json(**result)

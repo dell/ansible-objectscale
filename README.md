@@ -8,7 +8,9 @@
 
 The Ansible Modules for Dell Technologies (Dell) ObjectScale allow Data Center and IT administrators to use RedHat Ansible to automate and orchestrate the provisioning and management of Dell ObjectScale storage systems.
 
-The capabilities of the Ansible modules include managing namespaces, buckets, replication groups, storage pools, IAM users, IAM groups, IAM roles, IAM policies, IAM identity providers, VDC certificates, and to gather high level facts from the storage system. The options available are list, show, create, modify and delete. These tasks can be executed by running simple playbooks written in yaml syntax. The modules are written so that all the operations are idempotent, so making multiple identical requests has the same effect as making a single request.
+The capabilities of the Ansible modules include managing namespaces, buckets, replication groups, storage pools, IAM users, IAM groups, IAM roles, IAM policies, IAM identity providers, VDC certificates, webhook notification targets, and to gather high level facts from the storage system.
+
+The capabilities of the Ansible modules include managing namespaces, buckets, replication groups, storage pools, IAM users, IAM groups, IAM roles, IAM policies, IAM identity providers, VDC certificates, security settings (password rules, account lockout, sessions and the login banner), and to gather high level facts from the storage system. The options available are list, show, create, modify and delete. These tasks can be executed by running simple playbooks written in yaml syntax. The modules are written so that all the operations are idempotent, so making multiple identical requests has the same effect as making a single request.
 
 ## Table of contents
 
@@ -25,6 +27,7 @@ The capabilities of the Ansible modules include managing namespaces, buckets, re
 
 | **Ansible Modules** | **ObjectScale Version** | **Python version** | **Ansible**              |
 |---------------------|-----------------------|--------------------|--------------------------|
+| v1.1.0 | 4.4 <br> 4.3 | 3.13.x <br> 3.14.x | 2.20 <br> 2.19 |
 | v1.0.0 | 4.3 | 3.13.x <br> 3.14.x | 2.19 <br> 2.20 |
 
 * Please follow ObjectScale installation instructions on [Dell ObjectScale Documentation](https://www.dell.com/en-us/dt/objectscale/index.htm)
@@ -108,6 +111,14 @@ The modules are written in such a way that all requests are idempotent and hence
 * [Management User module](https://github.com/dell/ansible-objectscale/blob/main/docs/modules/management_user.rst)
 * [Management User Info module](https://github.com/dell/ansible-objectscale/blob/main/docs/modules/management_user_info.rst)
 
+#### Security Configuration
+* [Security Config module](https://github.com/dell/ansible-objectscale/blob/main/docs/modules/security_config.rst) - configure password rules, account lockout, session management and the user agreement banner; supports check mode and diff mode
+* [Security Config Info module](https://github.com/dell/ansible-objectscale/blob/main/docs/modules/security_config_info.rst) - read the same security settings, grouped by category
+
+#### Authentication Provider Management
+* [Authentication Provider module](https://github.com/dell/ansible-objectscale/blob/main/docs/modules/authn_provider.rst)
+* [Authentication Provider Info module](https://github.com/dell/ansible-objectscale/blob/main/docs/modules/authn_provider_info.rst)
+
 #### VDC Certificate Management
 * [VDC Certificate module](https://github.com/dell/ansible-objectscale/blob/main/docs/modules/vdc_certificate.rst)
 * [VDC Certificate Info module](https://github.com/dell/ansible-objectscale/blob/main/docs/modules/vdc_certificate_info.rst)
@@ -116,6 +127,10 @@ The modules are written in such a way that all requests are idempotent and hence
 
 #### VDC Information
 * [VDC Info module](https://github.com/dell/ansible-objectscale/blob/main/docs/modules/vdc_info_module.rst)
+
+#### Notification Target Management
+* [Notification Target module](https://github.com/dell/ansible-objectscale/blob/main/docs/modules/notification_target.rst)
+* [Notification Target Info module](https://github.com/dell/ansible-objectscale/blob/main/docs/modules/notification_target_info.rst)
 
 ## Support
 

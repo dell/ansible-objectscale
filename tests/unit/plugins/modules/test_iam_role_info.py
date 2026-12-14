@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright: (c) 2026 Dell Inc., or its subsidiaries. All rights reserved.
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
@@ -11,7 +12,7 @@ MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.iam_role_info'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
 
 BASE_PARAMS = dict(
-    objectscale_host='10.0.0.1',
+    objectscale_host='192.0.2.1',
     objectscale_port=4443,
     objectscale_username='admin',
     objectscale_password='secret',
@@ -135,7 +136,7 @@ class TestIamRoleInfoGetRole:
             }
         }).encode('utf-8')
         obj.iam_api.api_client.rest_client.request = MagicMock(return_value=mock_resp)
-        obj.iam_api.api_client.configuration.host = 'https://10.0.0.1:4443'
+        obj.iam_api.api_client.configuration.host = 'https://192.0.2.1:4443'
         obj.iam_api.api_client.configuration.api_key = {'AuthToken': 'test-token'}
 
         result = obj.get_role('testrole')
@@ -191,7 +192,7 @@ class TestIamRoleInfoGetRole:
             }
         }).encode('utf-8')
         obj.iam_api.api_client.rest_client.request = MagicMock(return_value=mock_resp)
-        obj.iam_api.api_client.configuration.host = 'https://10.0.0.1:4443'
+        obj.iam_api.api_client.configuration.host = 'https://192.0.2.1:4443'
         obj.iam_api.api_client.configuration.api_key = {'AuthToken': 'test-token'}
 
         obj.get_role(None)
@@ -205,89 +206,95 @@ class TestIamRoleInfoGetRole:
 
 
 class TestIamRoleInfoListAllRoles:
-    """Tests for IamRoleInfo.list_all_roles() — R-008 to R-013."""
+    """Tests for IamRoleInfo.list_all_roles() — R-008 to R-013.
 
-    def _make_list_response(self, roles, is_truncated=False, marker=None):
-        """Helper to create a mock ListRoles API response."""
+    ListRoles is read from the raw JSON response: the generated
+    ListRoles response model has no Roles field.
+    """
+
+    def _make_list_response(self, roles, is_truncated=False, marker=None, status=200):
+        """Helper to create a mock raw ListRoles HTTP response."""
+        import json
+        list_result = {'Roles': roles, 'IsTruncated': is_truncated}
+        if marker:
+            list_result['Marker'] = marker
         resp = MagicMock()
-        resp.to_dict.return_value = {
-            'ListRolesResult': {
-                'Roles': roles,
-                'IsTruncated': is_truncated,
-                'Marker': marker,
-            }
-        }
+        resp.status = status
+        resp.data = json.dumps({'ListRolesResult': list_result}).encode('utf-8')
         return resp
+
+    def _make_obj(self, responses):
+        obj = make_iam_role_info_obj()
+        obj.iam_api.api_client.configuration.host = 'https://192.0.2.1:4443'
+        obj.iam_api.api_client.configuration.api_key = {'AuthToken': 'test-token'}
+        obj.iam_api.api_client.rest_client.request = MagicMock(side_effect=responses)
+        return obj
 
     # R-008
     def test_list_all_roles_success(self):
         """R-008: ListRoles returns a single page of results."""
-        obj = make_iam_role_info_obj()
         roles_data = [
             {'RoleName': 'role1', 'RoleId': 'AROA1'},
             {'RoleName': 'role2', 'RoleId': 'AROA2'},
             {'RoleName': 'role3', 'RoleId': 'AROA3'},
         ]
-        obj.iam_api.iam_service_list_roles.return_value = self._make_list_response(
-            roles_data, is_truncated=False
-        )
+        obj = self._make_obj([self._make_list_response(roles_data)])
 
         result = obj.list_all_roles()
 
         assert len(result) == 3
         assert result[0]['RoleName'] == 'role1'
-        obj.iam_api.iam_service_list_roles.assert_called_once()
+        request = obj.iam_api.api_client.rest_client.request
+        request.assert_called_once()
+        method, url = request.call_args[0]
+        assert method == 'POST'
+        assert 'Action=ListRoles' in url
+        headers = request.call_args[1]['headers']
+        assert headers['X-SDS-AUTH-TOKEN'] == 'test-token'
+        assert headers['x-emc-namespace'] == 'testns'
 
     # R-009
     def test_list_all_roles_empty(self):
         """R-009: ListRoles returns zero roles."""
-        obj = make_iam_role_info_obj()
-        obj.iam_api.iam_service_list_roles.return_value = self._make_list_response(
-            [], is_truncated=False
-        )
+        obj = self._make_obj([self._make_list_response([])])
 
         result = obj.list_all_roles()
 
         assert result == []
-        assert len(result) == 0
 
     # R-010
     def test_list_all_roles_pagination(self):
         """R-010: ListRoles auto-paginates across multiple pages."""
-        obj = make_iam_role_info_obj()
         page1 = self._make_list_response(
             [{'RoleName': 'role1'}, {'RoleName': 'role2'}],
             is_truncated=True, marker='page2'
         )
         page2 = self._make_list_response(
             [{'RoleName': 'role3'}, {'RoleName': 'role4'}],
-            is_truncated=False
         )
-        obj.iam_api.iam_service_list_roles.side_effect = [page1, page2]
+        obj = self._make_obj([page1, page2])
 
         result = obj.list_all_roles()
 
         assert len(result) == 4
-        assert obj.iam_api.iam_service_list_roles.call_count == 2
+        request = obj.iam_api.api_client.rest_client.request
+        assert request.call_count == 2
+        assert 'Marker=page2' in request.call_args_list[1][0][1]
 
     # R-011
     def test_list_all_roles_single_page(self):
         """R-011: ListRoles returns single page (is_truncated=False explicitly)."""
-        obj = make_iam_role_info_obj()
-        obj.iam_api.iam_service_list_roles.return_value = self._make_list_response(
-            [{'RoleName': 'role1'}], is_truncated=False
-        )
+        obj = self._make_obj([self._make_list_response([{'RoleName': 'role1'}], is_truncated=False)])
 
         result = obj.list_all_roles()
 
         assert len(result) == 1
-        obj.iam_api.iam_service_list_roles.assert_called_once()
+        obj.iam_api.api_client.rest_client.request.assert_called_once()
 
     # R-012
     def test_list_all_roles_api_error(self):
         """R-012: ListRoles fails on API error."""
-        obj = make_iam_role_info_obj()
-        obj.iam_api.iam_service_list_roles.side_effect = Exception("API failure")
+        obj = self._make_obj([Exception("API failure")])
 
         with patch(f'{UTILS}.determine_error', return_value='API failure'):
             obj.list_all_roles()
@@ -296,25 +303,29 @@ class TestIamRoleInfoListAllRoles:
         kwargs = obj.module.fail_json.call_args[1]
         assert 'Listing IAM roles failed' in kwargs['msg']
 
+    # R-012b
+    def test_list_all_roles_http_error(self):
+        """R-012b: ListRoles fails when the API returns an HTTP error status."""
+        obj = self._make_obj([self._make_list_response([], status=403)])
+
+        obj.list_all_roles()
+
+        obj.module.fail_json.assert_called_once()
+        assert 'Listing IAM roles failed' in obj.module.fail_json.call_args[1]['msg']
+
     # R-013
     def test_list_all_roles_max_items_boundary(self):
-        """R-013: Pagination with max_items=1 forces 3 pages for 3 roles."""
-        obj = make_iam_role_info_obj()
-        page1 = self._make_list_response(
-            [{'RoleName': 'role1'}], is_truncated=True, marker='p2'
-        )
-        page2 = self._make_list_response(
-            [{'RoleName': 'role2'}], is_truncated=True, marker='p3'
-        )
-        page3 = self._make_list_response(
-            [{'RoleName': 'role3'}], is_truncated=False
-        )
-        obj.iam_api.iam_service_list_roles.side_effect = [page1, page2, page3]
+        """R-013: Pagination with one role per page forces 3 pages for 3 roles."""
+        obj = self._make_obj([
+            self._make_list_response([{'RoleName': 'role1'}], is_truncated=True, marker='p2'),
+            self._make_list_response([{'RoleName': 'role2'}], is_truncated=True, marker='p3'),
+            self._make_list_response([{'RoleName': 'role3'}]),
+        ])
 
         result = obj.list_all_roles()
 
         assert len(result) == 3
-        assert obj.iam_api.iam_service_list_roles.call_count == 3
+        assert obj.iam_api.api_client.rest_client.request.call_count == 3
 
 
 # ---------------------------------------------------------------------------
