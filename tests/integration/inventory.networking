@@ -1,13 +1,15 @@
+# Copyright © 2026 Dell Inc. or its subsidiaries. All Rights Reserved.
+
 [objectscale]
-objectscale_host objectscale_host=10.247.101.251 objectscale_username=admin1 objectscale_password=ChangeMe objectscale_port=4443 validate_certs=false objectscale_namespace=ns1
+objectscale_host objectscale_host=<OBJECTSCALE_HOST> objectscale_username=<OBJECTSCALE_USERNAME> objectscale_password=<OBJECTSCALE_PASSWORD> objectscale_port=<OBJECTSCALE_PORT> validate_certs=false objectscale_namespace=<OBJECTSCALE_NAMESPACE>
 
 [objectscale:vars]
-objectscale_host=10.247.101.251
-objectscale_username=admin1
-objectscale_password=ChangeMe
-objectscale_port=4443
+objectscale_host=<OBJECTSCALE_HOST>
+objectscale_username=<OBJECTSCALE_USERNAME>
+objectscale_password=<OBJECTSCALE_PASSWORD>
+objectscale_port=<OBJECTSCALE_PORT>
 validate_certs=false
-objectscale_namespace=ns1
+objectscale_namespace=<OBJECTSCALE_NAMESPACE>
 
 [all:vars]
 ansible_host=localhost

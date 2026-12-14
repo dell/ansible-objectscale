@@ -29,7 +29,7 @@ This will install:
 - `certifi>=14.5.14` - SSL certificate handling
 - `python-dateutil>=2.7.0` - Date/time utilities
 - `typing_extensions>=4.6.1` - Type hints support
-- `pydantic>=2.0.0` - Data validation
+- `pydantic>=2.14.4` - Data validation
 
 **Note**: The ObjectScale client library is vendored in `plugins/module_utils/objectscale_client/` and does not require separate installation.
 
@@ -129,7 +129,7 @@ Create a playbook file (e.g., `objectscale_example.yml`):
   vars:
     objectscale_host: "10.0.0.1"
     objectscale_username: "admin"
-    objectscale_password: "password"
+    objectscale_password: "{{ lookup('env', 'OBJECTSCALE_PASSWORD') }}"
     validate_certs: false
 
   tasks:

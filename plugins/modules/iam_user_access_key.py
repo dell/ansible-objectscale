@@ -1,4 +1,5 @@
 #!/usr/bin/python
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright: (c) 2026, Dell Technologies
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
@@ -169,6 +170,7 @@ from ansible.module_utils.basic import AnsibleModule
 from ansible_collections.dellemc.objectscale.plugins.module_utils \
     import utils
 from ansible_collections.dellemc.objectscale.plugins.module_utils.utils import HAS_OBJECTSCALE_CLIENT
+from ansible_collections.dellemc.objectscale.plugins.module_utils import iam_access_key_common
 
 try:
     from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.api.iam_api import IamApi
@@ -196,28 +198,11 @@ class IamUserAccessKey(object):
             ],
         )
 
-        if not HAS_OBJECTSCALE_CLIENT:
-            self._fail(
-                "The objectscale_client Python package is required but was not found. "
-                "Install it with: pip install pydantic urllib3 python-dateutil, "
-                "and regenerate the client with 'make build_client'."
-            )
+        connection = iam_access_key_common.connect_iam(
+            self.module, HAS_OBJECTSCALE_CLIENT, IamApi, self._fail)
+        if connection is None:
             return
-
-        try:
-            self.api_client = utils.get_objectscale_connection(self.module.params)
-            self.iam_api = IamApi(self.api_client)
-        except Exception as e:
-            self._fail(
-                "Failed to connect to ObjectScale management endpoint '%s:%s'. "
-                "Verify hostname, port, credentials, and network connectivity. "
-                "Underlying error: %s" % (
-                    self.module.params.get('objectscale_host'),
-                    self.module.params.get('objectscale_port'),
-                    str(e),
-                )
-            )
-            return
+        self.api_client, self.iam_api = connection
 
         self.namespace = self.module.params.get('namespace_name')
 
@@ -232,9 +217,7 @@ class IamUserAccessKey(object):
         via exit_json(fail=True, msg=...). Error messages must clearly
         describe what operation failed, why, and how to resolve it.
         """
-        payload = dict(changed=False, failed=True, msg=msg)
-        payload.update(extra)
-        self.module.exit_json(**payload)
+        iam_access_key_common.exit_failed(self.module, msg, **extra)
 
     # ------------------------------------------------------------------
     # Low-level API helpers
@@ -245,32 +228,8 @@ class IamUserAccessKey(object):
 
         Returns a list of dicts with AccessKeyId/UserName/Status/CreateDate.
         """
-        try:
-            all_keys = []
-            marker = None
-            while True:
-                kwargs = dict(user_name=user_name, x_emc_namespace=self.namespace)
-                if marker:
-                    kwargs['marker'] = marker
-                response = self.iam_api.iam_service_list_access_keys(**kwargs)
-                result = response.to_dict()
-                list_result = result.get('ListAccessKeysResult') or {}
-                keys = list_result.get('AccessKeyMetadata') or []
-                all_keys.extend(keys)
-                if list_result.get('IsTruncated'):
-                    marker = list_result.get('Marker')
-                else:
-                    break
-            return all_keys
-        except Exception as e:
-            error_msg = utils.determine_error(e)
-            self._fail(
-                "Failed to list access keys for user '%s' in namespace '%s'. "
-                "Verify that the user exists and that the caller has "
-                "iam:ListAccessKeys permission. Underlying error: %s" % (
-                    user_name, self.namespace, error_msg,
-                )
-            )
+        return iam_access_key_common.list_access_keys(
+            self.iam_api, self.namespace, user_name, self._fail)
 
     def find_access_key(self, user_name, access_key_id):
         """Return the metadata dict for access_key_id, or None if absent."""

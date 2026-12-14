@@ -1,4 +1,5 @@
 #!/usr/bin/python
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright: (c) 2026, Dell Technologies
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
@@ -210,6 +211,7 @@ from typing import Any, Dict, Optional, TYPE_CHECKING  # noqa: E402
 from ansible.module_utils.basic import AnsibleModule  # noqa: E402
 from ansible_collections.dellemc.objectscale.plugins.module_utils import utils  # noqa: E402
 from ansible_collections.dellemc.objectscale.plugins.module_utils.utils import HAS_OBJECTSCALE_CLIENT  # noqa: E402
+from ansible_collections.dellemc.objectscale.plugins.module_utils import client_compat  # noqa: E402
 
 try:
     from ansible_collections.dellemc.objectscale.plugins.module_utils.\
@@ -260,41 +262,9 @@ class StoragePool(object):
 
     @staticmethod
     def _ensure_client_stub_compatibility() -> None:
-        """Patch generated stubs for runtime compatibility when pydantic is absent."""
-        if objectscale_api_client is not None:
-            secret_str_cls = getattr(objectscale_api_client, 'SecretStr', None)
-            if secret_str_cls is str:
-                class _CompatSecretStr(str):
-                    def get_secret_value(self) -> str:
-                        return str(self)
+        client_compat.ensure_client_stub_compatibility(objectscale_api_client, objectscale_client_stubs)
 
-                objectscale_api_client.SecretStr = _CompatSecretStr
-
-        if objectscale_client_stubs is not None:
-            base_model_cls = getattr(objectscale_client_stubs, 'BaseModel', None)
-            if base_model_cls is not None and not hasattr(base_model_cls, 'model_dump'):
-                def _model_dump(self, *args, **kwargs):  # type: ignore[no-redef]
-                    data = getattr(self, '__dict__', None)
-                    if isinstance(data, dict):
-                        return dict(data)
-                    return {}
-
-                base_model_cls.model_dump = _model_dump
-
-    @staticmethod
-    def _build_api_payload(model_cls: Any, payload: Dict[str, Any]) -> Any:
-        """Build API payload compatible with real pydantic models and stub mode."""
-        if model_cls is None:
-            return {k: v for k, v in payload.items() if v is not None}
-
-        base_cls = model_cls.__mro__[1] if len(model_cls.__mro__) > 1 else None
-        if base_cls is not None and base_cls.__module__.endswith('objectscale_client._stubs'):
-            return {k: v for k, v in payload.items() if v is not None}
-
-        try:
-            return model_cls.model_validate(payload)
-        except Exception:
-            return model_cls(**payload)
+    _build_api_payload = staticmethod(client_compat.build_api_payload)
 
     def __init__(self) -> None:
         """Define all parameters required by this module."""

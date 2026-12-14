@@ -1,4 +1,5 @@
 #!/usr/bin/python
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright: (c) 2026, Dell Technologies
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
@@ -149,6 +150,7 @@ from ansible_collections.dellemc.objectscale.plugins.module_utils import utils  
 from ansible_collections.dellemc.objectscale.plugins.module_utils.utils import (  # noqa: E402
     HAS_OBJECTSCALE_CLIENT,
 )
+from ansible_collections.dellemc.objectscale.plugins.module_utils import client_compat  # noqa: E402
 from ansible_collections.dellemc.objectscale.plugins.module_utils.vdc_keystore_api import (  # noqa: E402
     ObjectCertKeystoreApi,
     parse_certificate_metadata,
@@ -174,23 +176,7 @@ class VdcCertificateChainInfo(object):
 
     @staticmethod
     def _ensure_client_stub_compatibility():
-        if objectscale_api_client is not None:
-            secret_str_cls = getattr(objectscale_api_client, 'SecretStr', None)
-            if secret_str_cls is str:
-                class _CompatSecretStr(str):
-                    def get_secret_value(self):
-                        return str(self)
-                objectscale_api_client.SecretStr = _CompatSecretStr
-
-        if objectscale_client_stubs is not None:
-            base_model_cls = getattr(objectscale_client_stubs, 'BaseModel', None)
-            if base_model_cls is not None and not hasattr(base_model_cls, 'model_dump'):
-                def _model_dump(self, *args, **kwargs):  # noqa: W0613
-                    data = getattr(self, '__dict__', None)
-                    if isinstance(data, dict):
-                        return dict(data)
-                    return {}  # pragma: no cover
-                base_model_cls.model_dump = _model_dump
+        client_compat.ensure_client_stub_compatibility(objectscale_api_client, objectscale_client_stubs)
 
     def __init__(self):
         self.module_params = utils.get_objectscale_management_host_parameters()

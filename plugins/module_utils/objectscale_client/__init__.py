@@ -1,3 +1,4 @@
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # coding: utf-8
 
 # flake8: noqa
@@ -21,6 +22,7 @@ __version__ = "1.0.0"
 # Define package exports
 __all__ = [
     "AuthenticationApi",
+    "AuthProviderApi",
     "BucketApi",
     "DataVpoolApi",
     "IamApi",
@@ -39,6 +41,15 @@ __all__ = [
     "ApiKeyError",
     "ApiAttributeError",
     "ApiException",
+    "AuthProviderServiceCreateProviderRequest",
+    "AuthProviderServiceCreateProviderResponse",
+    "AuthProviderServiceGetProviderResponse",
+    "AuthProviderServiceGetProviderResponseVdc",
+    "AuthProviderServiceListProvidersResponse",
+    "AuthProviderServiceListProvidersResponseAuthnproviderInner",
+    "AuthProviderServiceUpdateProviderRequest",
+    "AuthProviderServiceUpdateProviderRequestServerUrlChanges",
+    "AuthProviderServiceUpdateProviderResponse",
     "BucketServiceAddBucketTagsRequest",
     "BucketServiceCreateBucketRequest",
     "BucketServiceCreateBucketRequestCopyPolicy",
@@ -266,6 +277,7 @@ __all__ = [
 
 # import apis into sdk package
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.api.authentication_api import AuthenticationApi
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.api.auth_provider_api import AuthProviderApi
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.api.bucket_api import BucketApi
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.api.data_vpool_api import DataVpoolApi
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.api.iam_api import IamApi
@@ -286,6 +298,33 @@ from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_cl
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.exceptions import ApiValueError
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.exceptions import OpenApiException
 # import models into sdk package
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_create_provider_request import (
+    AuthProviderServiceCreateProviderRequest
+)
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_create_provider_response import (
+    AuthProviderServiceCreateProviderResponse
+)
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_get_provider_response import (
+    AuthProviderServiceGetProviderResponse
+)
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_get_provider_response_vdc import (
+    AuthProviderServiceGetProviderResponseVdc
+)
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_list_providers_response import (
+    AuthProviderServiceListProvidersResponse
+)
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_list_providers_response_authnprovider_inner import (  # noqa: E501
+    AuthProviderServiceListProvidersResponseAuthnproviderInner
+)
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_update_provider_request import (
+    AuthProviderServiceUpdateProviderRequest
+)
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_update_provider_request_server_url_changes import (  # noqa: E501
+    AuthProviderServiceUpdateProviderRequestServerUrlChanges
+)
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_update_provider_response import (
+    AuthProviderServiceUpdateProviderResponse
+)
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.bucket_service_add_bucket_tags_request import (
     BucketServiceAddBucketTagsRequest
 )

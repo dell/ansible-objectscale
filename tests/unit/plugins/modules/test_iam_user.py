@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright (c) 2026 Dell Inc., or its subsidiaries. All rights reserved.
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
@@ -16,7 +17,6 @@ __metaclass__ = type
 import json
 import pytest
 from unittest.mock import MagicMock, patch
-from urllib.parse import quote as url_encode
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.iam_user'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
@@ -841,7 +841,7 @@ class TestIamUserManageInlinePolicies:
 
     # U-081
     def test_inline_policy_url_encoding(self):
-        """Verify policy document is URL-encoded before sending to API."""
+        """Verify policy document is sent as plain JSON; the API client URL-encodes query parameters."""
         obj = make_iam_user_obj()
         obj.list_inline_policy_names = MagicMock(return_value=[])
 
@@ -852,11 +852,9 @@ class TestIamUserManageInlinePolicies:
         assert result is True
         call_kwargs = obj.iam_api.iam_service_put_user_policy.call_args[1]
         doc_sent = call_kwargs['policy_document']
-        # Should be URL-encoded JSON
+        # Should be plain JSON; pre-encoding would be encoded twice by the client
         assert isinstance(doc_sent, str)
-        # URL encoding means no raw '{' in the string (it's encoded as %7B)
-        # or it's a valid url-encoded JSON string
-        assert '%' in doc_sent or doc_sent == url_encode(json.dumps(self._POLICY_DOC))
+        assert json.loads(doc_sent) == self._POLICY_DOC
 
     # U-082
     def test_manage_inline_policies_none_skips(self):

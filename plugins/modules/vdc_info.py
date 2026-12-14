@@ -1,4 +1,5 @@
 #!/usr/bin/python
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright: (c) 2026, Dell Technologies
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
@@ -166,6 +167,7 @@ vdcs:
 
 from typing import Any, Dict, List, Optional
 from ansible.module_utils.basic import AnsibleModule
+from ansible_collections.dellemc.objectscale.plugins.module_utils import client_compat
 from ansible_collections.dellemc.objectscale.plugins.module_utils import utils
 from ansible_collections.dellemc.objectscale.plugins.module_utils.utils import (
     HAS_OBJECTSCALE_CLIENT,
@@ -199,26 +201,7 @@ class VdcInfo(object):
 
     @staticmethod
     def _ensure_secretstr_compatibility() -> None:
-        """Patch generated stubs for runtime compatibility when pydantic is absent."""
-        if objectscale_api_client is not None:
-            secret_str_cls = getattr(objectscale_api_client, 'SecretStr', None)
-            if secret_str_cls is str:
-                class _CompatSecretStr(str):
-                    def get_secret_value(self) -> str:
-                        return str(self)
-
-                objectscale_api_client.SecretStr = _CompatSecretStr
-
-        if objectscale_client_stubs is not None:
-            base_model_cls = getattr(objectscale_client_stubs, 'BaseModel', None)
-            if base_model_cls is not None and not hasattr(base_model_cls, 'model_dump'):
-                def _model_dump(self, *args, **kwargs):  # type: ignore[no-redef]
-                    data = getattr(self, '__dict__', None)
-                    if isinstance(data, dict):
-                        return dict(data)
-                    return {}
-
-                base_model_cls.model_dump = _model_dump
+        client_compat.ensure_client_stub_compatibility(objectscale_api_client, objectscale_client_stubs)
 
     def __init__(self) -> None:
         self.module_params = utils.get_objectscale_management_host_parameters()

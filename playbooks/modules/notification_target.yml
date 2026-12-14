@@ -1,0 +1,275 @@
+---
+- name: Webhook Notification Target Management Examples
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    objectscale_host: "{{ lookup('env', 'OBJECTSCALE_HOST') }}"
+    objectscale_username: "{{ lookup('env', 'OBJECTSCALE_USERNAME') }}"
+    objectscale_password: "{{ lookup('env', 'OBJECTSCALE_PASSWORD') }}"
+    validate_certs: false
+    target_namespace: "{{ lookup('env', 'OBJECTSCALE_NAMESPACE') |
+      default('production', true) }}"
+    staging_namespace: "{{ lookup('env', 'OBJECTSCALE_STAGING_NAMESPACE') |
+      default('staging', true) }}"
+    target_name: "pagerdutyalerts"
+    webhook_url: "https://events.pagerduty.com/webhook"
+    webhook_url_v2: "https://events.pagerduty.com/webhook/v2"
+    webhook_auth_token: "{{ lookup('env', 'WEBHOOK_AUTH_TOKEN') |
+      default('placeholder-token', true) }}"
+    webhook_ca_certificate: "{{ lookup('env', 'WEBHOOK_CA_CERTIFICATE') |
+      default('', true) }}"
+
+  tasks:
+    # ==================== Create ====================
+    - name: Create a webhook notification target with all properties
+      dellemc.objectscale.notification_target:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "{{ target_name }}"
+        namespace: "{{ target_namespace }}"
+        state: present
+        url: "{{ webhook_url }}"
+        auth_token: "{{ webhook_auth_token }}"
+        pre_backoff_retries: 3
+        backoff_retries: 5
+        comment: "PagerDuty integration"
+        is_enabled: true
+      no_log: true
+      register: create_target
+
+    - name: Verify the target was created
+      ansible.builtin.assert:
+        that:
+          - create_target.changed
+          - create_target.notification_target.name == target_name
+          - create_target.notification_target.id ==
+            "urn:osc:webhook::" + target_namespace + ":" + target_name
+          - create_target.notification_target.auth_token_set
+          - "'auth_token' not in create_target.notification_target"
+        fail_msg: "Webhook notification target was not created as expected"
+
+    # ==================== Create with minimal parameters ====================
+    - name: Create a target with only the required parameters
+      dellemc.objectscale.notification_target:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "slackbasic"
+        namespace: "{{ staging_namespace }}"
+        state: present
+        url: "https://hooks.slack.com/myurl"
+      register: create_minimal
+
+    - name: Verify the minimal target was created
+      ansible.builtin.assert:
+        that:
+          - create_minimal.changed
+        fail_msg: "Minimal webhook notification target was not created"
+
+    # ==================== Idempotent re-run ====================
+    - name: Idempotence check — re-run update with identical comparable fields
+      dellemc.objectscale.notification_target:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "{{ target_name }}"
+        namespace: "{{ target_namespace }}"
+        state: present
+        url: "{{ webhook_url }}"
+        comment: "PagerDuty integration"
+        is_enabled: true
+        pre_backoff_retries: 3
+        backoff_retries: 5
+      register: idem
+
+    - name: Assert idempotence (no blind fields provided this run)
+      ansible.builtin.assert:
+        that:
+          - not idem.changed
+        fail_msg: "notification_target update was not idempotent"
+
+    # ==================== Update comparable fields ====================
+    - name: Update the endpoint URL and comment
+      dellemc.objectscale.notification_target:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "{{ target_name }}"
+        namespace: "{{ target_namespace }}"
+        state: present
+        url: "{{ webhook_url_v2 }}"
+        comment: "Updated PagerDuty integration"
+      register: update_target
+
+    - name: Verify the comparable fields were updated
+      ansible.builtin.assert:
+        that:
+          - update_target.changed
+          - update_target.notification_target.url == webhook_url_v2
+          - update_target.notification_target.comment
+            == "Updated PagerDuty integration"
+        fail_msg: "Webhook notification target was not updated as expected"
+
+    # ============== Blind field update (always reports changed) ==============
+    - name: Rotate the webhook auth token
+      dellemc.objectscale.notification_target:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "{{ target_name }}"
+        namespace: "{{ target_namespace }}"
+        state: present
+        auth_token: "{{ webhook_auth_token }}-rotated"
+      no_log: true
+      register: rotate_token
+
+    - name: Verify the auth_token rotation always reports changed
+      ansible.builtin.assert:
+        that:
+          - rotate_token.changed
+        fail_msg: "Blind field update did not report changed=true"
+
+    # ==================== Check mode ====================
+    - name: Preview an update without applying it
+      dellemc.objectscale.notification_target:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "{{ target_name }}"
+        namespace: "{{ target_namespace }}"
+        state: present
+        url: "https://events.pagerduty.com/webhook/v3"
+      check_mode: true
+      register: check_mode_update
+
+    - name: Verify check mode predicted a change without applying it
+      ansible.builtin.assert:
+        that:
+          - check_mode_update.changed
+        fail_msg: "Check mode did not predict the pending change"
+
+    # ==================== Diff mode ====================
+    - name: Show before/after state when updating with diff mode
+      dellemc.objectscale.notification_target:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "{{ target_name }}"
+        namespace: "{{ target_namespace }}"
+        state: present
+        url: "{{ webhook_url }}"
+        auth_token: "{{ webhook_auth_token }}"
+      no_log: true
+      diff: true
+      register: diff_mode_update
+
+    - name: Verify diff mode shows real values and the blind-field notation
+      ansible.builtin.assert:
+        that:
+          - diff_mode_update.changed
+          - diff_mode_update.diff.after.url == webhook_url
+          - diff_mode_update.diff.before.auth_token == "(not comparable)"
+          - diff_mode_update.diff.after.auth_token == "(provided)"
+        fail_msg: "Diff mode did not show the expected before/after state"
+
+    # ==================== Namespace scoping ====================
+    - name: Create a same-named target in a different namespace
+      dellemc.objectscale.notification_target:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "{{ target_name }}"
+        namespace: "{{ staging_namespace }}"
+        state: present
+        url: "{{ webhook_url }}"
+      register: create_in_staging
+
+    - name: Verify the two namespaces have independent targets
+      ansible.builtin.assert:
+        that:
+          - create_in_staging.changed
+          - create_in_staging.notification_target.id ==
+            "urn:osc:webhook::" + staging_namespace + ":" + target_name
+        fail_msg: "Namespace scoping did not isolate the two targets"
+
+    # =================== Error handling (expected to fail) ===================
+    - name: Attempt to create a target with an invalid name (fails client-side)
+      dellemc.objectscale.notification_target:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "invalid-name!@#"
+        namespace: "{{ target_namespace }}"
+        state: present
+        url: "{{ webhook_url }}"
+      register: invalid_name_attempt
+      ignore_errors: true
+
+    - name: Verify the invalid name was rejected before any API call
+      ansible.builtin.assert:
+        that:
+          - invalid_name_attempt.failed
+          - "'Validation error' in invalid_name_attempt.msg"
+        fail_msg: "Invalid name was not rejected client-side as expected"
+
+    # ==================== Delete ====================
+    - name: Delete the staging namespace target
+      dellemc.objectscale.notification_target:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "{{ target_name }}"
+        namespace: "{{ staging_namespace }}"
+        state: absent
+      register: delete_in_staging
+
+    - name: Delete the minimal target
+      dellemc.objectscale.notification_target:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "slackbasic"
+        namespace: "{{ staging_namespace }}"
+        state: absent
+
+    - name: Delete the primary target
+      dellemc.objectscale.notification_target:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "{{ target_name }}"
+        namespace: "{{ target_namespace }}"
+        state: absent
+      register: delete_primary
+
+    - name: Verify deletion is idempotent on re-run
+      dellemc.objectscale.notification_target:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "{{ target_name }}"
+        namespace: "{{ target_namespace }}"
+        state: absent
+      register: delete_again
+
+    - name: Assert the second delete is a no-op
+      ansible.builtin.assert:
+        that:
+          - delete_primary.changed
+          - not delete_again.changed
+        fail_msg: "Deleting an already-deleted target was not idempotent"

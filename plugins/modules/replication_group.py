@@ -1,3 +1,4 @@
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # -*- coding: utf-8 -*-
 # Copyright (c) 2026 Dell Inc., or its subsidiaries. All rights reserved.
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
@@ -128,6 +129,9 @@ options:
 notes:
   - Mapping removal is currently not supported on target ObjectScale builds where remove-from-vpool is unavailable.
   - Deletion requires a direct delete endpoint in the installed objectscale_client; otherwise the module fails.
+  - ObjectScale 4.1 to 4.4 have no working replication group delete API, so I(state=absent) fails and a rename,
+    which creates the new group and then deletes the old one, leaves both groups.
+  - On ObjectScale 4.4, changing only I(description) of an existing replication group fails with C(Replication Group exists).
 '''
 
 EXAMPLES = r'''
@@ -189,6 +193,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from ansible.module_utils.basic import AnsibleModule
 from ansible_collections.dellemc.objectscale.plugins.module_utils import utils
 from ansible_collections.dellemc.objectscale.plugins.module_utils.utils import HAS_OBJECTSCALE_CLIENT
+from ansible_collections.dellemc.objectscale.plugins.module_utils import replication_group_common
 
 try:
     from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.api.data_vpool_api import (
@@ -231,37 +236,13 @@ class ReplicationGroup(object):
             supports_check_mode=True,
         )
 
-        if not HAS_OBJECTSCALE_CLIENT:
-            self.module.exit_json(
-                failed=True,
-                msg="The objectscale_client Python package is required. "
-                    "Install it with: pip install pydantic urllib3 python-dateutil"
-            )
+        connection = replication_group_common.connect_data_vpool(
+            self.module, HAS_OBJECTSCALE_CLIENT, DataVpoolApi)
+        if connection is None:
             return
+        self.api_client, self.data_vpool_api = connection
 
-        if DataVpoolApi is None:
-            self.module.exit_json(
-                failed=True,
-                msg="ObjectScale DataVpool API client is unavailable. Rebuild/install objectscale_client."
-            )
-            return
-
-        try:
-            self.api_client = utils.get_objectscale_connection(self.module.params)
-            self.data_vpool_api = DataVpoolApi(self.api_client)
-        except Exception as e:
-            self.module.exit_json(failed=True, msg="Failed to connect to ObjectScale: %s" % str(e))
-            return
-
-    @staticmethod
-    def _to_dict(response: Any) -> Dict[str, Any]:
-        if response is None:
-            return {}
-        if hasattr(response, 'to_dict'):
-            return response.to_dict()
-        if isinstance(response, dict):
-            return response
-        return {}
+    _to_dict = staticmethod(replication_group_common.to_dict)
 
     @staticmethod
     def _build_api_payload(model_cls: Any, payload: Dict[str, Any]) -> Any:
@@ -343,23 +324,7 @@ class ReplicationGroup(object):
             return []
 
     def get_replication_group_by_id(self, rg_id: str) -> Optional[Dict[str, Any]]:
-        try:
-            response = self.data_vpool_api.data_service_vpool_service_get_data_service_store(id=rg_id)
-            data = self._to_dict(response)
-            # Some ObjectScale builds return an empty object (200) for unknown ids.
-            # Normalize that to "not found" for idempotent absent/query behavior.
-            if not data:
-                return None
-            if not data.get('id') and not data.get('name') and not data.get('description'):
-                return None
-            return data
-        except Exception as e:
-            status = getattr(e, 'status', None)
-            if str(status) in ('404', '400'):
-                return None
-            error_msg = utils.determine_error(e)
-            self.module.exit_json(failed=True, msg="Getting replication group %s failed with error: %s" % (rg_id, error_msg))
-            return None
+        return replication_group_common.get_replication_group(self.module, self.data_vpool_api, rg_id)
 
     def find_replication_group_by_name(self, name: str) -> Optional[Dict[str, Any]]:
         matches = [item for item in self.get_all_replication_groups() if item.get('name') == name]

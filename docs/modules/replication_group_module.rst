@@ -1,3 +1,5 @@
+.. Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
+
 .. Created with antsibull-docs 2.24.0
 
 dellemc.objectscale.replication_group module -- Manage ObjectScale replication groups
@@ -26,7 +28,6 @@ Synopsis
 - Supports creating, modifying, and deleting replication groups.
 - Manages VDC and storage-pool mappings for replication groups.
 - Supports idempotency, check mode, and diff mode.
-- If no delete endpoint is available in the current client, this module removes all mappings to reach absent state.
 
 
 
@@ -366,7 +367,10 @@ Notes
 
 - The :emphasis:`check\_mode` is supported.
 - The objectscale\_client Python package must be installed. Generate it with :literal:`make build\_client` and install with :literal:`make install\_client`.
-- If no delete endpoint is available in the current client, this module removes all mappings to reach absent state.
+- Mapping removal is currently not supported on target ObjectScale builds where remove-from-vpool is unavailable.
+- Deletion requires a direct delete endpoint in the installed objectscale\_client; otherwise the module fails.
+- ObjectScale 4.1 to 4.4 have no working replication group delete API, so :emphasis:`state=absent` fails and a rename, which creates the new group and then deletes the old one, leaves both groups.
+- On ObjectScale 4.4, changing only :emphasis:`description` of an existing replication group fails with :literal:`Replication Group exists`.
 
 
 Examples

@@ -1,4 +1,5 @@
 #!/usr/bin/python
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright: (c) 2026, Dell Technologies
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
@@ -140,6 +141,7 @@ from ansible.module_utils.basic import AnsibleModule
 from ansible_collections.dellemc.objectscale.plugins.module_utils \
     import utils
 from ansible_collections.dellemc.objectscale.plugins.module_utils.utils import HAS_OBJECTSCALE_CLIENT
+from ansible_collections.dellemc.objectscale.plugins.module_utils import iam_entity_common
 
 try:
     from ansible_collections.dellemc.objectscale.plugins.module_utils.iam_api import IamApi
@@ -155,59 +157,35 @@ class IamPolicyAttachmentInfo(object):
         self.module_params = utils.get_objectscale_management_host_parameters()
         self.module_params.update(self.get_iam_policy_attachment_info_parameters())
 
+        entities = iam_entity_common.ENTITY_NAME_PARAMS
         self.module = AnsibleModule(
             argument_spec=self.module_params,
-            mutually_exclusive=[
-                ['user_name', 'group_name', 'role_name'],
-            ],
-            required_one_of=[
-                ['user_name', 'group_name', 'role_name'],
-            ],
+            mutually_exclusive=[entities],
+            required_one_of=[entities],
             supports_check_mode=True
         )
 
-        if not HAS_OBJECTSCALE_CLIENT:
-            self.module.fail_json(
-                msg="The objectscale_client Python package is required. "
-                    "Install it with: pip install pydantic urllib3 python-dateutil"
-            )
+        connection = iam_entity_common.connect_iam(
+            self.module, HAS_OBJECTSCALE_CLIENT, IamApi, self._fail)
+        if connection is None:
             return
+        self.api_client, self.iam_api = connection
 
-        try:
-            self.api_client = utils.get_objectscale_connection(self.module.params)
-            self.iam_api = IamApi(self.api_client)
-        except Exception as e:
-            self.module.fail_json(
-                msg="Failed to connect to ObjectScale: %s" % str(e)
-            )
-            return
+    def _fail(self, msg):
+        """Fail the module with ``msg``."""
+        self.module.fail_json(msg=msg)
 
     @staticmethod
     def get_iam_policy_attachment_info_parameters():
         """Return dict of module-specific parameters."""
-        return dict(
-            namespace=dict(type='str', required=True),
-            user_name=dict(type='str', required=False, default=None),
-            group_name=dict(type='str', required=False, default=None),
-            role_name=dict(type='str', required=False, default=None),
-        )
+        return iam_entity_common.entity_info_parameters()
 
     def determine_entity(self):
         """Determine the entity type and name from module params.
 
         Returns a tuple of (entity_type, entity_name).
         """
-        params = self.module.params
-        if params.get('user_name'):
-            return 'user', params['user_name']
-        elif params.get('group_name'):
-            return 'group', params['group_name']
-        elif params.get('role_name'):
-            return 'role', params['role_name']
-        self.module.fail_json(
-            msg="One of user_name, group_name, or role_name is required."
-        )
-        return '', ''
+        return iam_entity_common.determine_entity(self.module.params, self._fail)
 
     def get_attached_policies(self, entity_type, entity_name, namespace):
         """Get list of attached policies for the given entity.

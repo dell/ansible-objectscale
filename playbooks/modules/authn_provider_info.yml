@@ -1,0 +1,89 @@
+---
+# Examples for dellemc.objectscale.authn_provider_info.
+#
+# Connection details come from environment variables (or -e overrides):
+#   OBJECTSCALE_HOST, OBJECTSCALE_PORT (default 4443), OBJECTSCALE_USERNAME,
+#   OBJECTSCALE_PASSWORD
+# Optional: AUTHN_PROVIDER_NAME - a provider to look up by name (defaults to
+# the first listed).
+- name: Authentication Provider Info Examples
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    objectscale_host: "{{ lookup('env', 'OBJECTSCALE_HOST') }}"
+    objectscale_port: "{{ lookup('env', 'OBJECTSCALE_PORT') | default(4443,
+      true) }}"
+    objectscale_username: "{{ lookup('env', 'OBJECTSCALE_USERNAME') }}"
+    objectscale_password: "{{ lookup('env', 'OBJECTSCALE_PASSWORD') }}"
+    validate_certs: false
+    provider_name: "{{ lookup('env', 'AUTHN_PROVIDER_NAME') }}"
+
+  tasks:
+    - name: List all authentication providers
+      dellemc.objectscale.authn_provider_info:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_port: "{{ objectscale_port }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+      register: all_providers
+
+    - name: Display the provider names
+      ansible.builtin.debug:
+        msg: "{{ all_providers.\
+          authn_providers | map(attribute='name') | list }}"
+
+    - name: Verify the list was retrieved without secrets
+      ansible.builtin.assert:
+        that:
+          - all_providers.authn_providers is defined
+          - all_providers.authn_providers | selectattr('manager_password',
+              'defined') | list | length == 0
+
+    - name: Get a provider by name
+      dellemc.objectscale.authn_provider_info:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_port: "{{ objectscale_port }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: "{{ provider_name |
+          default(all_providers.authn_providers[0].name, true) }}"
+      register: by_name
+      when: provider_name | length > 0 or all_providers.authn_providers | length
+        > 0
+
+    - name: Get the same provider by identifier
+      dellemc.objectscale.authn_provider_info:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_port: "{{ objectscale_port }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        id: "{{ by_name.authn_providers[0].id }}"
+      register: by_id
+      when: by_name.authn_providers | default([]) | length > 0
+
+    - name: Verify the name and identifier lookups match
+      ansible.builtin.assert:
+        that:
+          - by_id.authn_providers[0].name == by_name.authn_providers[0].name
+          - "'creation_time' in by_id.authn_providers[0]"
+      when: by_id is not skipped
+
+    - name: An unknown name returns an empty list (no failure)
+      dellemc.objectscale.authn_provider_info:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_port: "{{ objectscale_port }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+        name: authn-example-does-not-exist
+      register: unknown
+
+    - name: Verify the empty result
+      ansible.builtin.assert:
+        that:
+          - unknown.authn_providers | length == 0
+          - not unknown.failed

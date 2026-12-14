@@ -1,3 +1,4 @@
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # coding: utf-8
 
 # flake8: noqa
@@ -15,6 +16,15 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 # import models into model package
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_create_provider_request import AuthProviderServiceCreateProviderRequest  # noqa: E501
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_create_provider_response import AuthProviderServiceCreateProviderResponse  # noqa: E501
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_get_provider_response import AuthProviderServiceGetProviderResponse  # noqa: E501
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_get_provider_response_vdc import AuthProviderServiceGetProviderResponseVdc  # noqa: E501
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_list_providers_response import AuthProviderServiceListProvidersResponse  # noqa: E501
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_list_providers_response_authnprovider_inner import AuthProviderServiceListProvidersResponseAuthnproviderInner  # noqa: E501
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_update_provider_request import AuthProviderServiceUpdateProviderRequest  # noqa: E501
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_update_provider_request_server_url_changes import AuthProviderServiceUpdateProviderRequestServerUrlChanges  # noqa: E501
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.auth_provider_service_update_provider_response import AuthProviderServiceUpdateProviderResponse  # noqa: E501
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.bucket_service_add_bucket_tags_request import BucketServiceAddBucketTagsRequest  # noqa: E501
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.bucket_service_create_bucket_request import BucketServiceCreateBucketRequest  # noqa: E501
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.bucket_service_create_bucket_request_copy_policy import BucketServiceCreateBucketRequestCopyPolicy  # noqa: E501

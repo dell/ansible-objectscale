@@ -1,0 +1,83 @@
+---
+# Examples for the security_config_info module. It only reads; nothing is
+# changed.
+#
+# Credentials come from the environment, never from this file:
+#   export OBJECTSCALE_HOST=objectscale.example.com
+#   export OBJECTSCALE_USERNAME=admin
+#   export OBJECTSCALE_PASSWORD=...      (or use ansible-vault)
+- name: Security Config Info Examples
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    objectscale_host: "{{ lookup('env', 'OBJECTSCALE_HOST') }}"
+    objectscale_username: "{{ lookup('env', 'OBJECTSCALE_USERNAME') }}"
+    objectscale_password: "{{ lookup('env', 'OBJECTSCALE_PASSWORD') }}"
+    validate_certs: false
+
+  tasks:
+    - name: Check that the connection details were provided
+      ansible.builtin.assert:
+        that:
+          - objectscale_host | length > 0
+          - objectscale_username | length > 0
+          - objectscale_password | length > 0
+        fail_msg: "Set OBJECTSCALE_HOST, OBJECTSCALE_USERNAME and
+          OBJECTSCALE_PASSWORD"
+      no_log: true
+
+    # ==================== 1. Query all settings ====================
+    # The result is grouped into password_policy, account_lockout,
+    # session_management and user_agreement, with native types
+    # (booleans, integers and strings).
+    - name: Query all security settings
+      dellemc.objectscale.security_config_info:
+        objectscale_host: "{{ objectscale_host }}"
+        objectscale_username: "{{ objectscale_username }}"
+        objectscale_password: "{{ objectscale_password }}"
+        validate_certs: "{{ validate_certs }}"
+      register: security
+
+    - name: Display all security settings
+      ansible.builtin.debug:
+        var: security.security_config
+
+    # ==================== 2. Password policy ====================
+    - name: Display the password policy
+      ansible.builtin.debug:
+        var: security.security_config.password_policy
+
+    # ==================== 3. Session management ====================
+    - name: Display the session settings
+      ansible.builtin.debug:
+        var: security.security_config.session_management
+
+    # ================= 4. Use the result in conditional logic =================
+    - name: Report whether password rules are enforced
+      ansible.builtin.debug:
+        msg: >-
+          Password rules are
+          {{ 'enforced' if
+          security.security_config.password_policy.password_rules_enabled else
+          'NOT enforced' }}.
+
+    - name: Flag a session idle timeout longer than one hour
+      ansible.builtin.debug:
+        msg: "Session idle timeout is {{ security.security_config.\
+          session_management.session_max_idle_time_minutes }} minutes."
+      when: "security.security_config.session_management.\
+        session_max_idle_time_minutes > 60"
+
+    - name: Verify the result structure
+      ansible.builtin.assert:
+        that:
+          - not security.changed
+          - security.security_config.keys() | sort == ['account_lockout',
+              'password_policy', 'session_management', 'user_agreement']
+          - security.security_config.password_policy.password_rules_enabled is
+              boolean
+          - "security.security_config.session_management.\
+              session_max_idle_time_minutes is integer"
+          - security.security_config.user_agreement.user_agreement_text is
+              string

@@ -1,4 +1,5 @@
 #!/usr/bin/python
+# Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Copyright: (c) 2026, Dell Technologies
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
@@ -183,6 +184,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from ansible.module_utils.basic import AnsibleModule
 from ansible_collections.dellemc.objectscale.plugins.module_utils import utils
 from ansible_collections.dellemc.objectscale.plugins.module_utils.utils import HAS_OBJECTSCALE_CLIENT
+from ansible_collections.dellemc.objectscale.plugins.module_utils import client_compat  # noqa: E402
 
 try:
     from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.api.user_management_api import (
@@ -231,17 +233,7 @@ except Exception:
 class ObjectUser(object):
     """Class with operations on non-IAM Object Users."""
 
-    @staticmethod
-    def _build_api_payload(model_cls: Any, payload: Dict[str, Any]) -> Any:
-        if model_cls is None:
-            return {k: v for k, v in payload.items() if v is not None}
-        base_cls = model_cls.__mro__[1] if len(model_cls.__mro__) > 1 else None
-        if base_cls is not None and base_cls.__module__.endswith('objectscale_client._stubs'):
-            return {k: v for k, v in payload.items() if v is not None}
-        try:
-            return model_cls.model_validate(payload)
-        except Exception:
-            return model_cls(**payload)
+    _build_api_payload = staticmethod(client_compat.build_api_payload)
 
     def __init__(self) -> None:
         self.module_params = utils.get_objectscale_management_host_parameters()

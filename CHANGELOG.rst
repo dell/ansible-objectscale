@@ -1,4 +1,41 @@
+.. Copyright (c) Dell Inc. or its subsidiaries. All Rights Reserved.
 # Changelog
+
+## [1.1.0] - 2026-12-14
+
+### Added
+- Support for ObjectScale 4.4: all 39 modules qualified on ObjectScale 4.4
+- `authn_provider` module for managing LDAP and Active Directory authentication providers on Dell ObjectScale
+- `authn_provider_info` module for querying LDAP and Active Directory authentication providers on Dell ObjectScale
+- `notification_target` module for managing webhook notification targets (create, update, delete) on Dell ObjectScale
+- `notification_target_info` module for querying webhook notification targets on Dell ObjectScale
+- `security_config` module: configure password rules, account lockout, session management and the user agreement banner
+- `security_config_info` module: read the same security settings, grouped by category, with native types
+
+### Features
+- **Authentication providers**: create, update, converge, disable and delete LDAP and Active Directory providers with check/diff mode support
+- **Security settings**: all 18 settings are validated against the ObjectScale 4.4 Administration Guide limits before anything is changed; only settings that differ are sent
+- **Idempotency**: running a task again with the same values reports no change
+- **Check mode and diff mode**: preview exactly which settings would change, grouped by category
+- **Confirmed state**: after an update the module reads the settings back and returns them
+- **Error messages**: out-of-range values, cross-field violations, role (403) errors and connection failures are reported with actionable messages
+- **Timing**: both modules return `timing` with the duration in seconds of the login, each call (read, update and read-back) and the module total, so the update and query times can be checked against the 5 second and 2 second targets
+
+### Fixed
+- `iam_user`: `inline_policies` no longer fails with `MalformedPolicyDocument`; the policy document was URL-encoded twice before it was sent
+- `iam_role_info`: listing all roles (no `role_name`) no longer fails with `Listing IAM roles failed with error: 'ListRolesResult'`
+
+### Module Details
+- `dellemc.objectscale.authn_provider` - Manage LDAP/AD authentication providers on Dell ObjectScale
+- `dellemc.objectscale.authn_provider_info` - Query LDAP/AD authentication providers on Dell ObjectScale
+- `dellemc.objectscale.notification_target` - Manage webhook notification targets on Dell ObjectScale
+- `dellemc.objectscale.notification_target_info` - Query webhook notification targets on Dell ObjectScale
+- `dellemc.objectscale.security_config` - Configure ObjectScale security settings
+- `dellemc.objectscale.security_config_info` - Get ObjectScale security settings
+
+### Compatibility
+- ObjectScale 4.4 and 4.3 (n and n-1)
+- Ansible 2.20 and 2.19 (n and n-1)
 
 ## [1.0.0] - 2026-06-22
 
