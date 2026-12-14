@@ -127,18 +127,18 @@ class IamGroupInfo(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil"
             )
-            return
+            return  # pylint: disable=unreachable
 
         if IamApi is None:
             self.module.fail_json(msg="IamApi is not available.")
-            return
+            return  # pylint: disable=unreachable
 
         try:
             self.api_client = utils.get_objectscale_connection(self.module.params)
             self.iam_api = IamApi(self.api_client)
         except Exception as e:
             self.module.fail_json(msg="Failed to connect to ObjectScale: %s" % str(e))
-            return
+            return  # pylint: disable=unreachable
 
     def list_groups(self, namespace: str) -> List[Dict[str, Any]]:
         """List all IAM groups in a namespace."""
@@ -147,7 +147,7 @@ class IamGroupInfo(object):
         except Exception as e:
             error_msg = utils.determine_error(e)
             self.module.fail_json(msg="Getting IAM group list failed with error: %s" % error_msg)
-            return []
+            return []  # pylint: disable=unreachable
 
     def get_group(self, group_name: str, namespace: str) -> List[Dict[str, Any]]:
         """Get a specific IAM group from a namespace."""
@@ -159,7 +159,7 @@ class IamGroupInfo(object):
             self.module.fail_json(
                 msg="Getting IAM group %s failed with error: %s" % (group_name, error_msg)
             )
-            return []
+            return []  # pylint: disable=unreachable
 
     def perform_module_operation(self) -> None:
         """Gather IAM group information and return results."""

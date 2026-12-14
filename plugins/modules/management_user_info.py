@@ -125,19 +125,19 @@ class ManagementUserInfo(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil",
             )
-            return
+            return  # pylint: disable=unreachable
         if MgmtUserInfoApi is None:
             self.module.exit_json(
                 failed=True,
                 msg="ObjectScale Management User API client is unavailable. Rebuild/install objectscale_client.",
             )
-            return
+            return  # pylint: disable=unreachable
         try:
             self.api_client = utils.get_objectscale_connection(self.module.params)
             self.mgmt_api = MgmtUserInfoApi(self.api_client)
         except Exception as e:
             self.module.exit_json(failed=True, msg="Failed to connect to ObjectScale: %s" % str(e))
-            return
+            return  # pylint: disable=unreachable
 
     def get_user(self, user_id: str) -> Optional[Dict[str, Any]]:
         try:
@@ -149,7 +149,7 @@ class ManagementUserInfo(object):
                 failed=True,
                 msg="Management User %s not found or unreadable: %s" % (user_id, error_msg),
             )
-            return None
+            return None  # pylint: disable=unreachable
 
     def list_users(self) -> List[Dict[str, Any]]:
         try:
@@ -163,7 +163,7 @@ class ManagementUserInfo(object):
                 failed=True,
                 msg="Listing Management Users failed with error: %s" % error_msg,
             )
-            return []
+            return []  # pylint: disable=unreachable
 
     def perform_module_operation(self) -> None:
         user_id = self.module.params.get('user_id')

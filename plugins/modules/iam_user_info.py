@@ -226,7 +226,7 @@ class IamUserInfo(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil"
             )
-            return
+            return  # pylint: disable=unreachable
 
         try:
             self.api_client = utils.get_objectscale_connection(self.module.params)
@@ -235,7 +235,7 @@ class IamUserInfo(object):
             self.module.fail_json(
                 msg="Failed to connect to ObjectScale: %s" % str(e)
             )
-            return
+            return  # pylint: disable=unreachable
 
         self.namespace = self.module.params.get('namespace_name')
 

@@ -186,7 +186,7 @@ class VdcCertificateInfo(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil",
             )
-            return
+            return  # pylint: disable=unreachable
 
         try:
             self._ensure_client_stub_compatibility()
@@ -209,19 +209,19 @@ class VdcCertificateInfo(object):
                     failed=True,
                     msg="FC-224: VDC keystore not found at endpoint /vdc/keystore",
                 )
-                return
+                return  # pylint: disable=unreachable
             if str(status) == '401':
                 self.module.exit_json(
                     failed=True,
                     msg="FC-222: authentication failed — %s" % str(e),
                 )
-                return
+                return  # pylint: disable=unreachable
             error_msg = utils.determine_error(e) if hasattr(utils, 'determine_error') else str(e)
             self.module.exit_json(
                 failed=True,
                 msg="Failed to get VDC certificate chain: %s" % error_msg,
             )
-            return
+            return  # pylint: disable=unreachable
 
         chain_pem = response.get('chain', '')
         details = parse_certificate_metadata(chain_pem) if chain_pem else {

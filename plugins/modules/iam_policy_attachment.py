@@ -303,13 +303,13 @@ class IamPolicyAttachment(object):
                 return self.iam_api.list_attached_role_policies(entity_name, namespace)
             else:
                 self.module.exit_json(failed=True, msg="Unknown entity type: %s" % entity_type)
-                return []
+                return []  # pylint: disable=unreachable
         except Exception as e:
             error_msg = utils.determine_error(e)
             msg = "Listing attached policies for %s '%s' in namespace '%s' failed with error: %s" % (
                 entity_type, entity_name, namespace, error_msg)
             self.module.exit_json(failed=True, msg=msg)
-            return []
+            return []  # pylint: disable=unreachable
 
     # ------------------------------------------------------------------
     # Write operations

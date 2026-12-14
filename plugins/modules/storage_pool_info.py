@@ -182,14 +182,14 @@ class StoragePoolInfo(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil",
             )
-            return
+            return  # pylint: disable=unreachable
 
         if ObjectVarrayApi is None:
             self.module.exit_json(
                 failed=True,
                 msg="ObjectScale storage pool API client is unavailable. Rebuild/install objectscale_client.",
             )
-            return
+            return  # pylint: disable=unreachable
 
         try:
             self._ensure_client_stub_compatibility()
@@ -240,13 +240,13 @@ class StoragePoolInfo(object):
                     failed=True,
                     msg="Storage pool with id '%s' was not found (HTTP 404)." % storage_pool_id,
                 )
-                return {}
+                return {}  # pylint: disable=unreachable
             error_msg = utils.determine_error(e)
             self.module.exit_json(
                 failed=True,
                 msg="Getting storage pool %s failed with error: %s" % (storage_pool_id, error_msg),
             )
-            return {}
+            return {}  # pylint: disable=unreachable
 
     def _list_storage_pools(self, vdc_id: Optional[str] = None) -> List[Dict[str, Any]]:
         try:
@@ -266,13 +266,13 @@ class StoragePoolInfo(object):
                     failed=True,
                     msg="VDC '%s' does not exist or is invalid." % vdc_id,
                 )
-                return []
+                return []  # pylint: disable=unreachable
             error_msg = utils.determine_error(e)
             self.module.exit_json(
                 failed=True,
                 msg="Getting storage pool list failed with error: %s" % error_msg,
             )
-            return []
+            return []  # pylint: disable=unreachable
 
     def get_storage_pools(self) -> List[Dict[str, Any]]:
         storage_pool_id = self.module.params.get('storage_pool_id')

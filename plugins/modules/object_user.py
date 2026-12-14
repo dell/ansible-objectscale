@@ -249,13 +249,13 @@ class ObjectUser(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil",
             )
-            return
+            return  # pylint: disable=unreachable
         if UserManagementApi is None or UserSecretKeyApi is None:
             self.module.exit_json(
                 failed=True,
                 msg="ObjectScale Object User / Secret Key API clients unavailable. Rebuild/install objectscale_client.",
             )
-            return
+            return  # pylint: disable=unreachable
 
         try:
             self.api_client = utils.get_objectscale_connection(self.module.params)
@@ -263,7 +263,7 @@ class ObjectUser(object):
             self.secret_key_api = UserSecretKeyApi(self.api_client)
         except Exception as e:
             self.module.exit_json(failed=True, msg="Failed to connect to ObjectScale: %s" % str(e))
-            return
+            return  # pylint: disable=unreachable
 
     @staticmethod
     def get_object_user_parameters() -> Dict[str, Dict[str, Any]]:
@@ -297,7 +297,7 @@ class ObjectUser(object):
                 failed=True,
                 msg="Getting Object User %s (namespace=%s) failed with error: %s" % (user, namespace, error_msg),
             )
-            return None
+            return None  # pylint: disable=unreachable
 
     def create_user(
         self, user: str, namespace: str, tags: Optional[List[Dict[str, Any]]]
@@ -317,7 +317,7 @@ class ObjectUser(object):
                 failed=True,
                 msg="Creating Object User %s failed with error: %s" % (user, error_msg),
             )
-            return False
+            return False  # pylint: disable=unreachable
 
     def delete_user(self, user: str, namespace: str) -> bool:
         try:
@@ -335,7 +335,7 @@ class ObjectUser(object):
                 failed=True,
                 msg="Deleting Object User %s failed with error: %s" % (user, error_msg),
             )
-            return False
+            return False  # pylint: disable=unreachable
 
     # ------------------------------------------------------------------
     # Tag reconciliation
@@ -398,7 +398,7 @@ class ObjectUser(object):
                 failed=True,
                 msg="Updating tags for Object User %s failed with error: %s" % (user, error_msg),
             )
-            return False
+            return False  # pylint: disable=unreachable
         return True
 
     def sync_tags(
@@ -453,7 +453,7 @@ class ObjectUser(object):
                 failed=True,
                 msg="Setting lock state for Object User %s failed with error: %s" % (user, error_msg),
             )
-            return False
+            return False  # pylint: disable=unreachable
 
     # ------------------------------------------------------------------
     # Secret key management
@@ -477,7 +477,7 @@ class ObjectUser(object):
                 failed=True,
                 msg="Listing secret keys for Object User %s failed with error: %s" % (user, error_msg),
             )
-            return []
+            return []  # pylint: disable=unreachable
 
         keys: List[Dict[str, Any]] = []
         for idx in (1, 2):
@@ -519,7 +519,7 @@ class ObjectUser(object):
                 failed=True,
                 msg="Creating secret key for Object User %s failed with error: %s" % (user, error_msg),
             )
-            return None
+            return None  # pylint: disable=unreachable
 
     def _delete_secret_key(self, user, namespace, entry):
         """Delete a single secret key."""

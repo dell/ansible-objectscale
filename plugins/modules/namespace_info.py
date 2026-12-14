@@ -158,13 +158,13 @@ class NamespaceInfo(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil"
             )
-            return
+            return  # pylint: disable=unreachable
 
         if NamespaceApi is None:
             self.module.fail_json(
                 msg="ObjectScale namespace API client is unavailable. Rebuild/install objectscale_client."
             )
-            return
+            return  # pylint: disable=unreachable
 
         try:
             self._ensure_secretstr_compatibility()
@@ -172,7 +172,7 @@ class NamespaceInfo(object):
             self.namespace_api = NamespaceApi(self.api_client)
         except Exception as e:
             self.module.fail_json(msg="Failed to connect to ObjectScale: %s" % str(e))
-            return
+            return  # pylint: disable=unreachable
 
     def get_namespace_details(self, namespace_name: str) -> Optional[Dict[str, Any]]:
         """Get namespace details by namespace name."""
@@ -187,7 +187,7 @@ class NamespaceInfo(object):
             self.module.fail_json(
                 msg="Getting namespace %s details failed with error: %s" % (namespace_name, error_msg)
             )
-            return None
+            return None  # pylint: disable=unreachable
 
     def list_namespaces(self) -> List[Dict[str, Any]]:
         """List namespaces with auto-pagination and optional name matching."""
@@ -208,7 +208,7 @@ class NamespaceInfo(object):
         except Exception as e:
             error_msg = utils.determine_error(e)
             self.module.fail_json(msg="Getting namespace list failed with error: %s" % error_msg)
-            return []
+            return []  # pylint: disable=unreachable
 
     def perform_module_operation(self) -> None:
         """Gather namespace information and return results."""

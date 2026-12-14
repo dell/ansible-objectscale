@@ -465,7 +465,7 @@ class Namespace(object):
                 failed=True,
                 msg="retention_classes must be a list of dictionaries with name and period.",
             )
-            return normalized
+            return normalized  # pylint: disable=unreachable
 
         for entry in value:
             if not isinstance(entry, dict):
@@ -473,7 +473,7 @@ class Namespace(object):
                     failed=True,
                     msg="Each retention_classes entry must be a dictionary with name and period.",
                 )
-                return normalized
+                return normalized  # pylint: disable=unreachable
 
             name = entry.get('name')
             period = entry.get('period')
@@ -482,7 +482,7 @@ class Namespace(object):
                     failed=True,
                     msg="Each retention_classes entry must include both name and period.",
                 )
-                return normalized
+                return normalized  # pylint: disable=unreachable
 
             try:
                 normalized[str(name)] = int(period)
@@ -491,7 +491,7 @@ class Namespace(object):
                     failed=True,
                     msg="Retention class period must be an integer number of seconds.",
                 )
-                return normalized
+                return normalized  # pylint: disable=unreachable
 
         return normalized
 

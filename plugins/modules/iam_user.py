@@ -255,7 +255,7 @@ class IamUser(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil"
             )
-            return
+            return  # pylint: disable=unreachable
 
         try:
             self.api_client = utils.get_objectscale_connection(self.module.params)
@@ -264,7 +264,7 @@ class IamUser(object):
             self.module.fail_json(
                 msg="Failed to connect to ObjectScale: %s" % str(e)
             )
-            return
+            return  # pylint: disable=unreachable
 
         self.namespace = self.module.params.get('namespace_name')
 
@@ -456,7 +456,7 @@ class IamUser(object):
             error_msg = utils.determine_error(e)
             msg = "Getting IAM user %s failed with error: %s" % (user_name, error_msg)
             self.module.fail_json(msg=msg)
-            return None
+            return None  # pylint: disable=unreachable
 
     def create_user(self, user_name):
         """Create an IAM user. Returns the created user dict."""
@@ -478,7 +478,7 @@ class IamUser(object):
             error_msg = utils.determine_error(e)
             msg = "Creating IAM user %s failed with error: %s" % (user_name, error_msg)
             self.module.fail_json(msg=msg)
-            return None
+            return None  # pylint: disable=unreachable
 
     def delete_user(self, user_name):
         """Delete an IAM user."""
@@ -747,7 +747,7 @@ class IamUser(object):
             msg = "Creating access key for IAM user %s failed with error: %s" % (
                 user_name, error_msg)
             self.module.fail_json(msg=msg)
-            return None
+            return None  # pylint: disable=unreachable
 
     def delete_access_key(self, user_name, access_key_id):
         """Delete an access key. Returns True if changed."""
@@ -971,7 +971,7 @@ class IamUser(object):
             if self.module.check_mode:
                 result['changed'] = True
                 self.module.exit_json(**result)
-                return
+                return  # pylint: disable=unreachable
             self.create_user(user_name)
             result['changed'] = True
             user = self.get_user(user_name)

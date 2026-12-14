@@ -203,14 +203,14 @@ class IamPolicyAttachmentInfo(object):
                 self.module.fail_json(
                     msg="Unknown entity type: %s" % entity_type
                 )
-                return []
+                return []  # pylint: disable=unreachable
         except Exception as e:
             error_msg = utils.determine_error(e)
             self.module.fail_json(
                 msg="Listing attached policies for %s '%s' in namespace '%s' "
                     "failed with error: %s" % (entity_type, entity_name, namespace, error_msg)
             )
-            return []
+            return []  # pylint: disable=unreachable
 
     def perform_module_operation(self):
         """Perform the main module operation.

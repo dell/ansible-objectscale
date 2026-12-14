@@ -231,7 +231,7 @@ class IamIdentityProvider(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil"
             )
-            return
+            return  # pylint: disable=unreachable
 
         try:
             self.api_client = utils.get_objectscale_connection(self.module.params)
@@ -282,7 +282,7 @@ class IamIdentityProvider(object):
             error_msg = utils.determine_error(e)
             msg = "Getting identity provider %s failed with error: %s" % (provider_name, error_msg)
             self.module.exit_json(failed=True, msg=msg)
-            return None
+            return None  # pylint: disable=unreachable
 
         if result is None:
             return None
@@ -313,7 +313,7 @@ class IamIdentityProvider(object):
             error_msg = utils.determine_error(e)
             msg = "Creating identity provider %s failed with error: %s" % (provider_name, error_msg)
             self.module.exit_json(failed=True, msg=msg)
-            return None
+            return None  # pylint: disable=unreachable
 
     def update_provider(self, provider_name: str, namespace: str,
                         saml_metadata_document: str) -> Optional[Dict[str, Any]]:
@@ -334,7 +334,7 @@ class IamIdentityProvider(object):
             error_msg = utils.determine_error(e)
             msg = "Updating identity provider %s failed with error: %s" % (provider_name, error_msg)
             self.module.exit_json(failed=True, msg=msg)
-            return None
+            return None  # pylint: disable=unreachable
 
     def delete_provider(self, provider_name: str, namespace: str) -> Optional[bool]:
         """Delete a SAML identity provider."""
@@ -347,7 +347,7 @@ class IamIdentityProvider(object):
             error_msg = utils.determine_error(e)
             msg = "Deleting identity provider %s failed with error: %s" % (provider_name, error_msg)
             self.module.exit_json(failed=True, msg=msg)
-            return None
+            return None  # pylint: disable=unreachable
 
     # ------------------------------------------------------------------
     # Main orchestration
@@ -361,7 +361,7 @@ class IamIdentityProvider(object):
                 failed=True,
                 msg="saml_metadata_document is required when creating a new identity provider"
             )
-            return None, False, True
+            return None, False, True  # pylint: disable=unreachable
 
         if self.module._diff:
             diff['before'] = {}

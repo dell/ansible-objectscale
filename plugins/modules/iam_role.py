@@ -265,7 +265,7 @@ class IamRole(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil"
             )
-            return
+            return  # pylint: disable=unreachable
 
         try:
             self.api_client = utils.get_objectscale_connection(self.module.params)
@@ -274,7 +274,7 @@ class IamRole(object):
             self.module.fail_json(
                 msg="Failed to connect to ObjectScale: %s" % str(e)
             )
-            return
+            return  # pylint: disable=unreachable
 
         self.namespace = self.module.params.get('namespace_name')
 
@@ -550,7 +550,7 @@ class IamRole(object):
             error_msg = utils.determine_error(e)
             msg = "Getting IAM role %s failed with error: %s" % (role_name, error_msg)
             self.module.fail_json(msg=msg)
-            return None
+            return None  # pylint: disable=unreachable
 
     def create_role(self, role_name):
         """Create an IAM role. Returns the created role dict."""
@@ -560,7 +560,7 @@ class IamRole(object):
                 self.module.fail_json(
                     msg="assume_role_policy_document is required when creating a role"
                 )
-                return None
+                return None  # pylint: disable=unreachable
 
             params = {
                 'RoleName': role_name,
@@ -589,7 +589,7 @@ class IamRole(object):
             error_msg = utils.determine_error(e)
             msg = "Creating IAM role %s failed with error: %s" % (role_name, error_msg)
             self.module.fail_json(msg=msg)
-            return None
+            return None  # pylint: disable=unreachable
 
     def delete_role(self, role_name):
         """Delete an IAM role."""

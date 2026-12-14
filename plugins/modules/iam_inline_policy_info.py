@@ -199,7 +199,7 @@ class IamInlinePolicyInfo(object):
         if entity_type == 'role':
             return self.iam_api.list_role_policies(entity_name, namespace)
         self.module.fail_json(msg="Unknown entity type: %s" % entity_type)
-        return []
+        return []  # pylint: disable=unreachable
 
     def _dispatch_get_policy(self, entity_type, entity_name, pname, namespace):
         """Dispatch get-policy call based on entity type."""
@@ -225,7 +225,7 @@ class IamInlinePolicyInfo(object):
                 msg="Listing inline policies for %s '%s' in namespace '%s' "
                     "failed with error: %s" % (entity_type, entity_name, namespace, error_msg)
             )
-            return []
+            return []  # pylint: disable=unreachable
 
         policies = []
         for pname in (policy_names or []):
@@ -242,7 +242,7 @@ class IamInlinePolicyInfo(object):
                     msg="Getting inline policy '%s' for %s '%s' failed with error: %s" % (
                         pname, entity_type, entity_name, error_msg)
                 )
-                return []
+                return []  # pylint: disable=unreachable
 
         return policies
 

@@ -293,7 +293,7 @@ class StoragePool(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil",
             )
-            return
+            return  # pylint: disable=unreachable
 
         if ObjectVarrayApi is None:
             self.module.exit_json(
@@ -301,7 +301,7 @@ class StoragePool(object):
                 msg="ObjectScale storage pool API client is unavailable. "
                     "Rebuild/install objectscale_client.",
             )
-            return
+            return  # pylint: disable=unreachable
 
         try:
             self._ensure_client_stub_compatibility()
@@ -358,7 +358,7 @@ class StoragePool(object):
                 failed=True,
                 msg="Getting storage pool '%s' failed with error: %s" % (storage_pool_name, error_msg),
             )
-            return None
+            return None  # pylint: disable=unreachable
 
     def _get_storage_pool_by_id(self, storage_pool_id: str) -> Dict[str, Any]:
         """Get storage pool details by ID."""
@@ -373,13 +373,13 @@ class StoragePool(object):
                     failed=True,
                     msg="Storage pool with id '%s' was not found (HTTP 404)." % storage_pool_id,
                 )
-                return {}
+                return {}  # pylint: disable=unreachable
             error_msg = utils.determine_error(e)
             self.module.exit_json(
                 failed=True,
                 msg="Getting storage pool %s failed with error: %s" % (storage_pool_id, error_msg),
             )
-            return {}
+            return {}  # pylint: disable=unreachable
 
     def is_modify_required(self, current: Dict[str, Any]) -> bool:
         """Compare desired state to current state. Return True if update needed."""
@@ -425,7 +425,7 @@ class StoragePool(object):
                 msg="Storage pool update request model is unavailable. "
                     "Rebuild/install objectscale_client.",
             )
-            return None
+            return None  # pylint: disable=unreachable
 
         # Build update payload from current values + desired changes
         payload: Dict[str, Any] = {
@@ -455,25 +455,25 @@ class StoragePool(object):
                     failed=True,
                     msg="Storage pool '%s' was not found (HTTP 404)." % pool_id,
                 )
-                return None
+                return None  # pylint: disable=unreachable
             if str(status) == '403':
                 self.module.exit_json(
                     failed=True,
                     msg="Insufficient permissions — requires SYSTEM_ADMIN role.",
                 )
-                return None
+                return None  # pylint: disable=unreachable
             if str(status) == '401':
                 self.module.exit_json(
                     failed=True,
                     msg="Failed to connect to ObjectScale: HTTP 401",
                 )
-                return None
+                return None  # pylint: disable=unreachable
             error_msg = utils.determine_error(e)
             self.module.exit_json(
                 failed=True,
                 msg="Updating storage pool '%s' failed with error: %s" % (pool_id, error_msg),
             )
-            return None
+            return None  # pylint: disable=unreachable
 
     def perform_module_operation(self) -> None:
         """Main entry point for module execution."""
@@ -494,7 +494,7 @@ class StoragePool(object):
                         "This module only supports updating existing storage pools."
                         % storage_pool_name,
                 )
-                return
+                return  # pylint: disable=unreachable
 
             pool_id = current.get('id')
             if not pool_id:
@@ -502,7 +502,7 @@ class StoragePool(object):
                     failed=True,
                     msg="Storage pool '%s' has no valid identifier." % storage_pool_name,
                 )
-                return
+                return  # pylint: disable=unreachable
 
             if self.is_modify_required(current):
                 if self.module.check_mode:
@@ -511,7 +511,7 @@ class StoragePool(object):
                         storage_pool_details=current,
                         msg="Storage pool '%s' would be updated (check mode)." % storage_pool_name,
                     )
-                    return
+                    return  # pylint: disable=unreachable
 
                 updated = self.modify_storage_pool(pool_id, current)
                 if updated is None:

@@ -379,14 +379,14 @@ class IamPolicy(object):
                 failed=True,
                 msg="policy_name is required when creating a new policy."
             )
-            return None
+            return None  # pylint: disable=unreachable
 
         if not policy_document:
             self.module.exit_json(
                 failed=True,
                 msg="policy_document is required when creating a new policy."
             )
-            return None
+            return None  # pylint: disable=unreachable
 
         try:
             self.module.log('Creating IAM policy: %s' % policy_name)
@@ -506,7 +506,7 @@ class IamPolicy(object):
                 failed=True,
                 msg="policy_document must not be empty."
             )
-            return
+            return  # pylint: disable=unreachable
         try:
             json.loads(document)
         except ValueError as e:
@@ -616,7 +616,7 @@ class IamPolicy(object):
                 failed=True,
                 msg="policy_name or policy_arn is required."
             )
-            return
+            return  # pylint: disable=unreachable
         if policy_name is not None and not policy_name.strip():
             self.module.exit_json(
                 failed=True,
@@ -649,13 +649,13 @@ class IamPolicy(object):
                 failed=True,
                 msg="policy_document is required when creating a new policy."
             )
-            return None, policy_arn
+            return None, policy_arn  # pylint: disable=unreachable
         if not policy_name:
             self.module.exit_json(
                 failed=True,
                 msg="policy_name is required when creating a new policy."
             )
-            return None, policy_arn
+            return None, policy_arn  # pylint: disable=unreachable
 
         policy_details = None
         if not self.module.check_mode:
