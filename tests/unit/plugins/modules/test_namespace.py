@@ -82,7 +82,9 @@ class TestNamespaceInit:
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
-        Namespace()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            Namespace()
         call_kwargs = mock_module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
         assert 'objectscale_client' in call_kwargs['msg']
@@ -94,9 +96,11 @@ class TestNamespaceInit:
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
-        with patch(f'{MODULE}.utils.get_objectscale_connection',
-                   side_effect=Exception("conn failed")):
-            Namespace()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.utils.get_objectscale_connection',
+                       side_effect=Exception("conn failed")):
+                Namespace()
         call_kwargs = mock_module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
         assert 'conn failed' in call_kwargs['msg']

@@ -102,7 +102,9 @@ class TestVdcCertificateChainInfoInitialization:
         module_mock.params = BASE_PARAMS.copy()
         mock_am.return_value = module_mock
 
-        VdcCertificateChainInfo()
+        exits(module_mock)
+        with pytest.raises(ModuleExit):
+            VdcCertificateChainInfo()
 
         kwargs = module_mock.exit_json.call_args[1]
         assert kwargs['failed'] is True
@@ -119,7 +121,9 @@ class TestVdcCertificateChainInfoInitialization:
         mock_am.return_value = module_mock
         mock_conn.side_effect = Exception("connection refused")
 
-        VdcCertificateChainInfo()
+        exits(module_mock)
+        with pytest.raises(ModuleExit):
+            VdcCertificateChainInfo()
 
         kwargs = module_mock.exit_json.call_args[1]
         assert kwargs['failed'] is True

@@ -156,7 +156,9 @@ class TestIamUserInit:
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
 
-        IamUser()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            IamUser()
 
         mock_module.fail_json.assert_called_once()
         call_kwargs = mock_module.fail_json.call_args[1]
@@ -171,9 +173,11 @@ class TestIamUserInit:
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
 
-        with patch(f'{MODULE}.utils.get_objectscale_connection',
-                   side_effect=Exception("conn failed")):
-            IamUser()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.utils.get_objectscale_connection',
+                       side_effect=Exception("conn failed")):
+                IamUser()
 
         call_kwargs = mock_module.fail_json.call_args[1]
         assert 'conn failed' in call_kwargs['msg']

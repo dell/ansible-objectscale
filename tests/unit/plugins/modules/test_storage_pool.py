@@ -88,7 +88,9 @@ class TestStoragePoolInit:
         module_mock.params = BASE_PARAMS.copy()
         mock_am.return_value = module_mock
 
-        StoragePool()
+        exits(module_mock)
+        with pytest.raises(ModuleExit):
+            StoragePool()
         kwargs = module_mock.exit_json.call_args[1]
         assert kwargs['failed'] is True
         assert 'objectscale_client' in kwargs['msg']
@@ -122,7 +124,9 @@ class TestStoragePoolInit:
         mock_am.return_value = module_mock
         mock_conn.side_effect = Exception('Connection failed')
 
-        StoragePool()
+        exits(module_mock)
+        with pytest.raises(ModuleExit):
+            StoragePool()
         kwargs = module_mock.exit_json.call_args[1]
         assert kwargs['failed'] is True
         assert 'Failed to connect' in kwargs['msg']

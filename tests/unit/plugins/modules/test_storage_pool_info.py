@@ -69,7 +69,9 @@ class TestStoragePoolInfoInit:
         module_mock.params = BASE_PARAMS.copy()
         mock_am.return_value = module_mock
 
-        StoragePoolInfo()
+        exits(module_mock)
+        with pytest.raises(ModuleExit):
+            StoragePoolInfo()
 
         kwargs = module_mock.exit_json.call_args[1]
         assert kwargs['failed'] is True
@@ -104,7 +106,9 @@ class TestStoragePoolInfoInit:
         mock_am.return_value = module_mock
         mock_conn.side_effect = Exception('Connection failed')
 
-        StoragePoolInfo()
+        exits(module_mock)
+        with pytest.raises(ModuleExit):
+            StoragePoolInfo()
 
         kwargs = module_mock.exit_json.call_args[1]
         assert kwargs['failed'] is True

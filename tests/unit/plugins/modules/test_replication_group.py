@@ -66,7 +66,9 @@ class TestReplicationGroupInit:
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
 
-        ReplicationGroup()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            ReplicationGroup()
 
         mock_module.exit_json.assert_called_once()
         assert 'objectscale_client' in mock_module.exit_json.call_args[1]['msg']
@@ -270,10 +272,12 @@ class TestReplicationGroupAdditionalCoverage:
         from ansible_collections.dellemc.objectscale.plugins.modules.replication_group import ReplicationGroup
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
-        with patch(f'{MODULE}.AnsibleModule', return_value=mock_module), \
-             patch(f'{MODULE}.HAS_OBJECTSCALE_CLIENT', True), \
-             patch(f'{MODULE}.DataVpoolApi', None):
-            ReplicationGroup()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.AnsibleModule', return_value=mock_module), \
+                 patch(f'{MODULE}.HAS_OBJECTSCALE_CLIENT', True), \
+                 patch(f'{MODULE}.DataVpoolApi', None):
+                ReplicationGroup()
         mock_module.exit_json.assert_called_once()
         assert 'DataVpool API client is unavailable' in mock_module.exit_json.call_args[1]['msg']
 
@@ -281,11 +285,13 @@ class TestReplicationGroupAdditionalCoverage:
         from ansible_collections.dellemc.objectscale.plugins.modules.replication_group import ReplicationGroup
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
-        with patch(f'{MODULE}.AnsibleModule', return_value=mock_module), \
-             patch(f'{MODULE}.HAS_OBJECTSCALE_CLIENT', True), \
-             patch(f'{MODULE}.DataVpoolApi'), \
-             patch(f'{MODULE}.utils.get_objectscale_connection', side_effect=Exception('conn failed')):
-            ReplicationGroup()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.AnsibleModule', return_value=mock_module), \
+                 patch(f'{MODULE}.HAS_OBJECTSCALE_CLIENT', True), \
+                 patch(f'{MODULE}.DataVpoolApi'), \
+                 patch(f'{MODULE}.utils.get_objectscale_connection', side_effect=Exception('conn failed')):
+                ReplicationGroup()
         mock_module.exit_json.assert_called_once()
         assert 'Failed to connect to ObjectScale' in mock_module.exit_json.call_args[1]['msg']
 

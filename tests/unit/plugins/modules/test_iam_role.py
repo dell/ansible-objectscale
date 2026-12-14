@@ -155,7 +155,9 @@ class TestIamRoleInit:
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
 
-        IamRole()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            IamRole()
 
         mock_module.fail_json.assert_called_once()
         call_kwargs = mock_module.fail_json.call_args[1]
@@ -170,9 +172,11 @@ class TestIamRoleInit:
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
 
-        with patch(f'{MODULE}.utils.get_objectscale_connection',
-                   side_effect=Exception("conn failed")):
-            IamRole()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.utils.get_objectscale_connection',
+                       side_effect=Exception("conn failed")):
+                IamRole()
 
         call_kwargs = mock_module.fail_json.call_args[1]
         assert 'conn failed' in call_kwargs['msg']

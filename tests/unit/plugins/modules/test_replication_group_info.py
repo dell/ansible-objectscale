@@ -83,7 +83,9 @@ class TestReplicationGroupInfoInit:
         mock_module.params = params
         mock_am.return_value = mock_module
 
-        ReplicationGroupInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            ReplicationGroupInfo()
 
         mock_module.exit_json.assert_called_once()
         assert 'objectscale_client' in mock_module.exit_json.call_args[1]['msg']
@@ -207,10 +209,12 @@ class TestReplicationGroupInfoAdditionalCoverage:
         params.update(dict(id=None, name=None, fetch_full_details=True))
         mock_module.params = params
 
-        with patch(f'{MODULE}.AnsibleModule', return_value=mock_module), \
-             patch(f'{MODULE}.HAS_OBJECTSCALE_CLIENT', True), \
-             patch(f'{MODULE}.DataVpoolApi', None):
-            ReplicationGroupInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.AnsibleModule', return_value=mock_module), \
+                 patch(f'{MODULE}.HAS_OBJECTSCALE_CLIENT', True), \
+                 patch(f'{MODULE}.DataVpoolApi', None):
+                ReplicationGroupInfo()
 
         mock_module.exit_json.assert_called_once()
         assert 'DataVpool API client is unavailable' in mock_module.exit_json.call_args[1]['msg']
@@ -222,11 +226,13 @@ class TestReplicationGroupInfoAdditionalCoverage:
         params.update(dict(id=None, name=None, fetch_full_details=True))
         mock_module.params = params
 
-        with patch(f'{MODULE}.AnsibleModule', return_value=mock_module), \
-             patch(f'{MODULE}.HAS_OBJECTSCALE_CLIENT', True), \
-             patch(f'{MODULE}.DataVpoolApi'), \
-             patch(f'{MODULE}.utils.get_objectscale_connection', side_effect=Exception('conn err')):
-            ReplicationGroupInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.AnsibleModule', return_value=mock_module), \
+                 patch(f'{MODULE}.HAS_OBJECTSCALE_CLIENT', True), \
+                 patch(f'{MODULE}.DataVpoolApi'), \
+                 patch(f'{MODULE}.utils.get_objectscale_connection', side_effect=Exception('conn err')):
+                ReplicationGroupInfo()
 
         mock_module.exit_json.assert_called_once()
         assert 'Failed to connect to ObjectScale' in mock_module.exit_json.call_args[1]['msg']
