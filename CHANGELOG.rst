@@ -33,6 +33,10 @@
 - `dellemc.objectscale.security_config` - Configure ObjectScale security settings
 - `dellemc.objectscale.security_config_info` - Get ObjectScale security settings
 
+### Breaking Changes
+- Minimum supported Python is now 3.12 (ansible-core stays at `requires_ansible: ">=2.16.0"`)
+- The vendored ObjectScale client no longer exports names from its package `__init__.py` files (they are empty, as the `empty-init` sanity test requires); import `objectscale_client.client` and `objectscale_client.models.all_models` instead
+
 ### Compatibility
 - ObjectScale 4.4 and 4.3 (n and n-1)
 - Ansible 2.20 and 2.19 (n and n-1)

@@ -68,7 +68,7 @@ notes:
 - Supports check mode.
 
 requirements:
-- python >= 3.9
+- python >= 3.12
 - cryptography (optional, enables richer certificate metadata)
 '''
 

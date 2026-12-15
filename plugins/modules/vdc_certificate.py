@@ -107,7 +107,7 @@ notes:
 - Supports check mode and diff mode.
 
 requirements:
-- python >= 3.9
+- python >= 3.12
 - cryptography (optional, enables richer validation and metadata)
 '''
 

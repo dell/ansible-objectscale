@@ -13,6 +13,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import ast
 import re
 import sys
 from pathlib import Path
@@ -521,7 +522,53 @@ def fix_api_client(text: str) -> str:
             'raise ApiException.from_response(',
             'raise ApiException.from_response(  # pylint: disable=raising-bad-type',
         )
+    models_pkg = 'ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models'
+    text = text.replace(
+        'import %s\n' % models_pkg,
+        'from %s import all_models\n' % models_pkg,
+    )
+    text = text.replace('getattr(%s, klass)' % models_pkg, 'getattr(all_models, klass)')
     return text
+
+
+def add_all_exports(filepath: Path) -> None:
+    """Declare the re-exported names in __all__ so pylint does not report unused-import."""
+    text = filepath.read_text()
+    if re.search(r'^__all__\s*=', text, re.M):
+        return
+    names = [
+        alias.asname or alias.name
+        for node in ast.parse(text).body
+        if isinstance(node, ast.ImportFrom) and node.module != '__future__'
+        for alias in node.names
+    ]
+    if names:
+        body = ''.join("    '%s',\n" % name for name in names)
+        filepath.write_text(text.rstrip('\n') + '\n\n__all__ = [\n' + body + ']\n')
+
+
+def relocate_package_inits(target_dir: Path) -> None:
+    """Move generated package __init__.py content into regular modules.
+
+    The empty-init sanity test (ansible-core 2.16/2.17, also run by the
+    Automation Hub importer) requires __init__.py under plugins/module_utils/
+    to be empty, and Automation Hub does not accept ignore entries for it.
+    The package exports move to client.py and models/all_models.py.
+    """
+    for init_file, new_name in (
+        (target_dir / '__init__.py', 'client.py'),
+        (target_dir / 'models' / '__init__.py', 'all_models.py'),
+    ):
+        if init_file.is_file() and init_file.stat().st_size:
+            init_file.rename(init_file.with_name(new_name))
+    all_models = target_dir / 'models' / 'all_models.py'
+    if all_models.is_file():
+        add_all_exports(all_models)
+    for init_file in target_dir.rglob('__init__.py'):
+        init_file.write_text('')
+    for pkg_dir in (target_dir, target_dir / 'api', target_dir / 'models'):
+        if pkg_dir.is_dir():
+            (pkg_dir / '__init__.py').touch()
 
 
 def fix_third_party_imports(text: str, filepath: Path) -> str:
@@ -675,9 +722,11 @@ def main() -> None:
     if create_stubs_module(target):
         print(f'  Created: {target}/_stubs.py')
 
+    relocate_package_inits(target)
+
     fixed = 0
     for py_file in sorted(target.rglob('*.py')):
-        if py_file.name == '_stubs.py':
+        if py_file.name in ('_stubs.py', '__init__.py'):
             continue
         if process_file(py_file):
             fixed += 1

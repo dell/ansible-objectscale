@@ -74,7 +74,7 @@ notes:
   VDC management certificate, use M(dellemc.objectscale.vdc_certificate_info).
 
 requirements:
-- python >= 3.9
+- python >= 3.12
 - cryptography (optional, enables richer certificate metadata)
 '''
 

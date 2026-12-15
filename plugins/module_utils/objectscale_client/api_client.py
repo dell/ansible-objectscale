@@ -30,7 +30,7 @@ from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_cl
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.configuration import Configuration
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.exceptions import ApiException
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.exceptions import ApiValueError
-import ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models import all_models
 try:
     from dateutil.parser import parse
 except ImportError:
@@ -458,7 +458,7 @@ class ApiClient:
             if klass in self.NATIVE_TYPES_MAPPING:
                 klass = self.NATIVE_TYPES_MAPPING[klass]
             else:
-                klass = getattr(ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models, klass)
+                klass = getattr(all_models, klass)
 
         if klass in self.PRIMITIVE_TYPES:
             return self.__deserialize_primitive(data, klass)

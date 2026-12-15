@@ -71,6 +71,14 @@ build_ignore:
   - .gitignore
   - catalog-info.yaml
   - .pytest_cache
+  - .coveragerc
+  - Makefile
+  - client
+  - dev-requirements.txt
+  - full.diff
+  - implementation.diff
+  - pyrightconfig.json
+  - pytest.ini
 
 # A dict controlling use of manifest directives used in building the collection artifact. The key 'directives' is a
 # list of MANIFEST.in style

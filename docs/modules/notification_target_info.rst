@@ -57,7 +57,7 @@ Notes
 - The ``name`` parameter is optional. When specified, the module performs a direct lookup by name. When omitted, the module lists all targets in the namespace.
 - ``auth_token`` and ``ca_certificate`` are never returned by the API. The module replaces them with ``auth_token_set`` and ``ca_certificate_set`` booleans in the return value to indicate whether they are configured.
 - Pagination. Use ``limit`` to control the page size and ``resume_token`` to iterate through large result sets. The ``resume_token`` is included in the return value when there are more results than the limit.
-- Version compatibility. Supports ObjectScale 4.4 and 4.3, and Ansible 2.18 and 2.17 (n and n-1 for both, per ``meta/runtime.yml``'s ``requires_ansible: ">=2.16.0"``). The ``/rest/v1/object-webhook-targets`` API is unchanged between ObjectScale 4.3 and 4.4; no version-specific behavior exists in this module.
+- Version compatibility. Supports ObjectScale 4.4 and 4.3, and ansible-core 2.16 or later (per ``meta/runtime.yml``'s ``requires_ansible: ">=2.16.0"``). The ``/rest/v1/object-webhook-targets`` API is unchanged between ObjectScale 4.3 and 4.4; no version-specific behavior exists in this module.
 - ``auth_token_set``/``ca_certificate_set`` always report ``false`` from this module. Verified against live ObjectScale 4.4 and 4.3 arrays — the API never returns any field or indicator for ``auth_token``/``ca_certificate`` on ``GET``, even for a target where either was just configured with ``notification_target``. There is no way for a query-only module to determine whether these are actually set; use ``notification_target`` in the same task run that configures them if this needs to be known accurately.
 
 Examples

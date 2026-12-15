@@ -81,16 +81,9 @@ fix_sanity:
 
 sanity_ignores:
 	@mkdir -p tests/sanity
-	@for ver in 2.16 2.17 2.18 2.19 2.20; do \
+	@for ver in 2.18 2.19 2.20; do \
 		ignore="tests/sanity/ignore-$$ver.txt"; \
 		: > "$$ignore"; \
-		case "$$ver" in \
-			2.16|2.17) \
-				echo "plugins/module_utils/objectscale_client/__init__.py empty-init!skip # generated client" >> "$$ignore"; \
-				echo "plugins/module_utils/objectscale_client/api/__init__.py empty-init!skip # generated client" >> "$$ignore"; \
-				echo "plugins/module_utils/objectscale_client/models/__init__.py empty-init!skip # generated client" >> "$$ignore"; \
-				;; \
-		esac; \
 		echo "Generated $$ignore with $$(wc -l < "$$ignore") ignore entries"; \
 	done
 

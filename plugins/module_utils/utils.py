@@ -5,12 +5,12 @@ __metaclass__ = type
 from typing import Any, Dict, TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ansible_collections.dellemc.objectscale.plugins.module_utils \
-        import objectscale_client
+    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client \
+        import client as objectscale_client
 
 try:
-    from ansible_collections.dellemc.objectscale.plugins.module_utils \
-        import objectscale_client
+    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client \
+        import client as objectscale_client
     HAS_OBJECTSCALE_CLIENT = True
 except ImportError:
     objectscale_client = None  # type: ignore[assignment]

@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from ansible_collections.dellemc.objectscale.plugins.module_utils import objectscale_client
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client import client as objectscale_client
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client import rest
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.exceptions import (
     ApiException,
