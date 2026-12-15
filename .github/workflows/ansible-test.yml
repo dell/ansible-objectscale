@@ -59,6 +59,8 @@ jobs:
           - stable-2.20
           - devel
         exclude:
+          - ansible: stable-2.16
+            python: '3.13'
           - ansible: devel
             python: '3.12'
 
