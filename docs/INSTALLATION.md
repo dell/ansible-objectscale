@@ -4,8 +4,8 @@
 
 Before installing the Ansible modules for Dell ObjectScale, ensure the following requirements are met:
 
-- **Ansible**: Version 2.18 or later
-- **Python**: Version 3.9 or later
+- **Ansible**: Version 2.16 or later
+- **Python**: Version 3.12 or later
 - **pip**: Python package manager
 - **Dell ObjectScale**: Version 4.3 or later with management endpoint accessible
 

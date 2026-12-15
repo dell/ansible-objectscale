@@ -51,14 +51,14 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        python: ['3.11', '3.12', '3.13']
+        python: ['3.12', '3.13']
         ansible:
+          - stable-2.16
           - stable-2.18
           - stable-2.19
+          - stable-2.20
           - devel
         exclude:
-          - ansible: devel
-            python: '3.11'
           - ansible: devel
             python: '3.12'
 

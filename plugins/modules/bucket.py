@@ -110,8 +110,8 @@ from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_cl
 )
 
 try:
-    from ansible_collections.dellemc.objectscale.plugins.module_utils \
-        import objectscale_client
+    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client \
+        import client as objectscale_client
 except ImportError:
     objectscale_client = None  # type: ignore[assignment]
 

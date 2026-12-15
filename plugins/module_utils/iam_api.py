@@ -78,7 +78,7 @@ class IamApi(object):
 
     Parameters
     ----------
-    api_client : objectscale_client.ApiClient
+    api_client : objectscale_client.client.ApiClient
         An authenticated API client obtained via ``utils.get_objectscale_connection()``.
     """
 

@@ -14,7 +14,7 @@ _collections_root = os.path.dirname(os.path.dirname(_repo))
 sys.path.insert(0, _collections_root)
 
 try:
-    import ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client  # noqa: F401  pylint: disable=unused-import
+    import ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.client  # noqa: F401  pylint: disable=unused-import
 except Exception:
     pytest.skip(
         "objectscale_client is not importable on this Python",

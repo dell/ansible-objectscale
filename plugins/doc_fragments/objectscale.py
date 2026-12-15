@@ -52,7 +52,7 @@ notes:
   - All operations are performed using the ObjectScale REST API.
   - SSL certificate verification can be disabled for testing environments.
 requirements:
-  - python >= 3.9
+  - python >= 3.12
 author:
   - Dell Ansible Team (@dell)
 '''

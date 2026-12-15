@@ -3,6 +3,13 @@ ancestor: null
 releases:
   1.1.0:
     changes:
+      breaking_changes:
+        - The minimum supported Python version is now 3.12.
+        - >-
+          The vendored ObjectScale client no longer exports names from its
+          package __init__.py files. Import the client from
+          plugins.module_utils.objectscale_client.client and the model registry
+          from plugins.module_utils.objectscale_client.models.all_models.
       bugfixes:
         - >-
           iam_user - inline_policies no longer fails with MalformedPolicyDocument;

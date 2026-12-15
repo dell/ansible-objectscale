@@ -31,13 +31,13 @@ you can run the following:
 
 ```python
 
-import ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client
+from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client import client as objectscale_client
 from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.rest import ApiException
 from pprint import pprint
 
 # Defining the host is optional and defaults to https://objectscale.local:4443
 # See configuration.py for a list of all supported configuration parameters.
-configuration = ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.Configuration(
+configuration = objectscale_client.Configuration(
     host = "https://objectscale.local:4443"
 )
 
@@ -54,9 +54,9 @@ configuration.api_key['AuthToken'] = os.environ["API_KEY"]
 
 
 # Enter a context with an instance of the API client
-with ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.ApiClient(configuration) as api_client:
+with objectscale_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
-    api_instance = ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.AuthenticationApi(api_client)
+    api_instance = objectscale_client.AuthenticationApi(api_client)
     service = 'service_example' # str | Optional query parameter, to specify a URL to redirect to on successful          authentication (optional)
     namespace = 'namespace_example' # str | namespaces available for the user. (optional)
 

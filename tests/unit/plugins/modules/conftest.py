@@ -19,7 +19,7 @@ sys.path.insert(0, _collections_root)
 # pydantic).  The client uses modern typing constructs that cause
 # SyntaxError / ImportError on older interpreters.
 try:
-    import ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client  # noqa: F401  pylint: disable=unused-import
+    import ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.client  # noqa: F401  pylint: disable=unused-import
 except Exception:
     pytest.skip(
         "objectscale_client is not importable on this Python",
