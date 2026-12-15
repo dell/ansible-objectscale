@@ -6,6 +6,8 @@ __metaclass__ = type
 
 import json
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.iam_inline_policy'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
@@ -92,7 +94,9 @@ class TestInit:
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
-        IamInlinePolicy()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            IamInlinePolicy()
         call_kwargs = mock_module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
         assert 'objectscale_client' in call_kwargs['msg']
@@ -105,9 +109,11 @@ class TestInit:
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
-        with patch(f'{MODULE}.utils.get_objectscale_connection',
-                   side_effect=Exception("conn failed")):
-            IamInlinePolicy()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.utils.get_objectscale_connection',
+                       side_effect=Exception("conn failed")):
+                IamInlinePolicy()
         call_kwargs = mock_module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
         assert 'conn failed' in call_kwargs['msg']
@@ -219,7 +225,9 @@ class TestGetCurrentPolicies:
         """U-012: Exits with error when list fails."""
         obj = make_obj()
         obj.iam_api.list_user_policies.side_effect = Exception("list error")
-        obj.get_current_policies('user', 'testuser', 'testns')
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.get_current_policies('user', 'testuser', 'testns')
         call_kwargs = obj.module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
         assert 'list error' in call_kwargs['msg']
@@ -248,7 +256,9 @@ class TestGetCurrentPolicies:
     def test_read_unknown_entity_type(self):
         """U-015: Exits with error for unknown entity type."""
         obj = make_obj()
-        obj.get_current_policies('unknown', 'testuser', 'testns')
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.get_current_policies('unknown', 'testuser', 'testns')
         call_kwargs = obj.module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
         assert 'Unknown entity type' in call_kwargs['msg']
@@ -259,13 +269,6 @@ class TestGetCurrentPolicies:
         obj.iam_api.list_user_policies.return_value = ['pol1']
         obj.iam_api.get_user_policy.return_value = None
         result = obj.get_current_policies('user', 'testuser', 'testns')
-        assert result == []
-
-    def test_read_unknown_entity_type_returns_none(self):
-        """Extra: Unknown entity type returns None for result."""
-        obj = make_obj()
-        obj.iam_api.list_user_policies.return_value = ['pol1']
-        result = obj.get_current_policies('unknown', 'testuser', 'testns')
         assert result == []
 
 

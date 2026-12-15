@@ -6,6 +6,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.vdc_info'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
@@ -85,7 +87,9 @@ class TestVdcInfoInit:
         mock_module.params = PARAMS.copy()
         mock_am.return_value = mock_module
 
-        VdcInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            VdcInfo()
 
         mock_module.fail_json.assert_called_once()
         kwargs = mock_module.fail_json.call_args[1]
@@ -101,7 +105,9 @@ class TestVdcInfoInit:
         mock_module.params = PARAMS.copy()
         mock_am.return_value = mock_module
 
-        VdcInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            VdcInfo()
 
         mock_module.fail_json.assert_called_once()
         kwargs = mock_module.fail_json.call_args[1]
@@ -116,8 +122,10 @@ class TestVdcInfoInit:
         mock_module.params = PARAMS.copy()
         mock_am.return_value = mock_module
 
-        with patch(f'{MODULE}.utils.get_objectscale_connection', side_effect=Exception('conn failed')):
-            VdcInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.utils.get_objectscale_connection', side_effect=Exception('conn failed')):
+                VdcInfo()
 
         mock_module.fail_json.assert_called_once()
         kwargs = mock_module.fail_json.call_args[1]

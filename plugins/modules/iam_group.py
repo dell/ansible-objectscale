@@ -337,7 +337,6 @@ class IamGroup(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil"
             )
-            return
 
         try:
             self.api_client = utils.get_objectscale_connection(self.module.params)
@@ -368,7 +367,6 @@ class IamGroup(object):
             error_msg = utils.determine_error(e)
             msg = "Getting group %s details failed with error: %s" % (group_name, error_msg)
             self.module.exit_json(failed=True, msg=msg)
-            return None
 
         if group_response is None:
             return None
@@ -417,7 +415,6 @@ class IamGroup(object):
             error_msg = utils.determine_error(e)
             msg = "Creating group %s failed with error: %s" % (group_name, error_msg)
             self.module.exit_json(failed=True, msg=msg)
-            return None
 
     def _cleanup_group_users(self, group_name: str, namespace: str, current_state: Dict[str, Any]) -> None:
         """Remove all users from group before deletion."""
@@ -466,7 +463,6 @@ class IamGroup(object):
             error_msg = utils.determine_error(e)
             msg = "Deleting group %s failed with error: %s" % (group_name, error_msg)
             self.module.exit_json(failed=True, msg=msg)
-            return None
 
     def add_users(self, group_name: str, namespace: str, users: List[str]) -> None:
         """Add users to group."""

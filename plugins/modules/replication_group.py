@@ -321,7 +321,6 @@ class ReplicationGroup(object):
         except Exception as e:
             error_msg = utils.determine_error(e)
             self.module.exit_json(failed=True, msg="Listing replication groups failed with error: %s" % error_msg)
-            return []
 
     def get_replication_group_by_id(self, rg_id: str) -> Optional[Dict[str, Any]]:
         return replication_group_common.get_replication_group(self.module, self.data_vpool_api, rg_id)
@@ -332,7 +331,6 @@ class ReplicationGroup(object):
             return None
         if len(matches) > 1:
             self.module.exit_json(failed=True, msg="Multiple replication groups found for name '%s'. Use id." % name)
-            return None
         rg_id = matches[0].get('id')
         if not rg_id:
             return matches[0]
@@ -395,7 +393,6 @@ class ReplicationGroup(object):
         name = self.module.params.get('name')
         if not name:
             self.module.exit_json(failed=True, msg="name is required when state=present and id is not provided")
-            return
 
         requested_mappings = self._normalize_mapping_input(self.module.params.get('mappings'))
         payload: Dict[str, Any] = {
@@ -428,7 +425,6 @@ class ReplicationGroup(object):
                 )
                 if not callable(serializer):
                     self.module.exit_json(failed=True, msg='Create serializer method is unavailable in objectscale_client')
-                    return
                 request = self._build_api_payload(None, payload)
                 params = serializer(
                     data_service_vpool_service_create_data_service_vpool_request=request,
@@ -527,7 +523,6 @@ class ReplicationGroup(object):
         rg_id = current.get('id')
         if not rg_id:
             self.module.exit_json(failed=True, msg="Replication group id is required for delete")
-            return
 
         direct_delete = getattr(self.data_vpool_api, 'data_service_vpool_service_delete_data_service_vpool', None)
         if callable(direct_delete):
@@ -537,7 +532,6 @@ class ReplicationGroup(object):
             except Exception as e:
                 error_msg = utils.determine_error(e)
                 self.module.exit_json(failed=True, msg="Deleting replication group %s failed with error: %s" % (rg_id, error_msg))
-                return
 
         # Runtime workaround: do not attempt delete-by-removing-all-mappings.
         # Remove operation is not supported on the target build.
@@ -580,7 +574,6 @@ class ReplicationGroup(object):
         rg_id = current.get('id')
         if not rg_id:
             self.module.exit_json(failed=True, msg="Replication group id is missing")
-            return None
         metadata_changes = modifications.get('metadata_changes') or {}
         if metadata_changes.get('name') and metadata_changes.get('name') != current.get('name'):
             return self._rename_by_recreate(current, modifications) or current
@@ -623,20 +616,17 @@ class ReplicationGroup(object):
         if state == 'absent':
             self._handle_absent_state(current, before_state, result)
             self.module.exit_json(**result)
-            return
 
         if not current:
             if self.module.check_mode:
                 self._handle_check_mode_create(result)
                 self.module.exit_json(**result)
-                return
             self.create_replication_group()
             result['changed'] = True
             current = self._resolve_current()
 
         if not current:
             self.module.exit_json(failed=True, msg="Unable to resolve replication group after create/update operation")
-            return
 
         modifications = self.is_replication_group_modified(current)
         if modifications['is_modified']:

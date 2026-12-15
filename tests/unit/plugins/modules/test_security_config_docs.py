@@ -177,7 +177,8 @@ class TestSecurityConfigInfoDocs:
     def test_notes_cover_roles_api_only_fields_and_troubleshooting(self, info_docs):
         text = notes_text(info_docs).lower()
         for expected in ('system monitor', 'insufficient permissions', 'unrestricted', '4.3 and 4.4',
-                         'portal ui check on 4.4', 'authentication failed for user', 'namespace administrator', 'system administrator', 'security administrator',
+                         'portal ui check on 4.4', 'authentication failed for user', 'namespace administrator',
+                         'system administrator', 'security administrator',
                          'api only', 'troubleshooting', 'failed to connect to objectscale', 'table',
                          'i(timeout)', 'four times'):
             assert expected in text, expected
@@ -235,7 +236,7 @@ class TestReleaseMetadata:
         entries = {m['name']: m for m in release['modules']}
         assert set(NEW_MODULES) <= set(entries)
         assert all(m['description'] and m['namespace'] == '' for m in
-                  (entries[name] for name in NEW_MODULES))
+                   (entries[name] for name in NEW_MODULES))
         assert release['changes']['minor_changes']
 
     @pytest.mark.parametrize('module', [sc, info], ids=NEW_MODULES)

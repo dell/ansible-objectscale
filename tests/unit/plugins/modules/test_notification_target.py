@@ -25,7 +25,7 @@ from ansible_collections.dellemc.objectscale.plugins.modules import notification
 CONNECTION_KEYS = ('objectscale_host', 'objectscale_port', 'objectscale_username',
                    'objectscale_password', 'validate_certs', 'timeout')
 TARGET_KEYS = ('name', 'namespace', 'state', 'url', 'auth_token', 'ca_certificate',
-              'pre_backoff_retries', 'backoff_retries', 'comment', 'is_enabled')
+               'pre_backoff_retries', 'backoff_retries', 'comment', 'is_enabled')
 
 
 class FailJson(Exception):
@@ -450,7 +450,7 @@ def test_connection_failure_is_readable():
 
 def test_sanitize_target_strips_blind_values_and_sets_booleans():
     raw = {'name': 'x', 'auth_token': 'secret', 'ca_certificate': '', 'is_enabled': 'true',
-          'pre_backoff_retries': '3', 'backoff_retries': '5'}
+           'pre_backoff_retries': '3', 'backoff_retries': '5'}
     result = nt.sanitize_target(raw)
     assert 'auth_token' not in result and 'ca_certificate' not in result
     assert result['auth_token_set'] is True
@@ -466,14 +466,14 @@ def test_sanitize_target_none_returns_none():
 def test_changed_comparable_fields_detects_type_cast_differences():
     current = {'url': 'https://old.test', 'is_enabled': 'true', 'pre_backoff_retries': '3'}
     params = {'url': 'https://old.test', 'is_enabled': True, 'pre_backoff_retries': 3,
-             'comment': None, 'backoff_retries': None}
+              'comment': None, 'backoff_retries': None}
     assert nt.changed_comparable_fields(params, current) == {}
 
 
 def test_changed_comparable_fields_detects_real_change():
     current = {'url': 'https://old.test'}
     params = {'url': 'https://new.test', 'comment': None, 'is_enabled': None,
-             'pre_backoff_retries': None, 'backoff_retries': None}
+              'pre_backoff_retries': None, 'backoff_retries': None}
     assert nt.changed_comparable_fields(params, current) == {'url': 'https://new.test'}
 
 

@@ -524,7 +524,7 @@ def handle_create(module, api, params, timing_kwargs):
     # ObjectScale does not validate that the webhook endpoint is reachable, so the module cannot
     # either; this is a static best-practice note on every create, not a live reachability probe.
     module.warn("ObjectScale does not validate that the webhook endpoint URL is reachable. "
-               "Verify delivery from the target application once notifications begin.")
+                "Verify delivery from the target application once notifications begin.")
     audit = build_audit_record('create', params['name'], params['namespace'], 'success')
     sanitized = apply_blind_field_knowledge(sanitize_target(confirmed), params)
     module.exit_json(changed=True, notification_target=sanitized, audit=audit,

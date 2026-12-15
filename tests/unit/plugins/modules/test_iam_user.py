@@ -17,6 +17,7 @@ __metaclass__ = type
 import json
 import pytest
 from unittest.mock import MagicMock, patch
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.iam_user'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
@@ -155,7 +156,9 @@ class TestIamUserInit:
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
 
-        IamUser()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            IamUser()
 
         mock_module.fail_json.assert_called_once()
         call_kwargs = mock_module.fail_json.call_args[1]
@@ -170,9 +173,11 @@ class TestIamUserInit:
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
 
-        with patch(f'{MODULE}.utils.get_objectscale_connection',
-                   side_effect=Exception("conn failed")):
-            IamUser()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.utils.get_objectscale_connection',
+                       side_effect=Exception("conn failed")):
+                IamUser()
 
         call_kwargs = mock_module.fail_json.call_args[1]
         assert 'conn failed' in call_kwargs['msg']
@@ -1538,8 +1543,10 @@ class TestIamUserPerformModuleOperation:
         obj = self._make(BASE_PARAMS.copy())
         obj.module.check_mode = True
         obj.get_user.return_value = None
+        exits(obj.module)
 
-        obj.perform_module_operation()
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         obj.create_user.assert_not_called()
         kwargs = obj.module.exit_json.call_args[1]

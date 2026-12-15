@@ -6,6 +6,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.iam_user_info'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
@@ -87,7 +89,9 @@ class TestIamUserInfoInit:
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
-        IamUserInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            IamUserInfo()
         mock_module.fail_json.assert_called_once()
         call_kwargs = mock_module.fail_json.call_args[1]
         assert 'objectscale_client' in call_kwargs['msg']
@@ -101,9 +105,11 @@ class TestIamUserInfoInit:
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
-        with patch(f'{MODULE}.utils.get_objectscale_connection',
-                   side_effect=Exception("conn failed")):
-            IamUserInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.utils.get_objectscale_connection',
+                       side_effect=Exception("conn failed")):
+                IamUserInfo()
         mock_module.fail_json.assert_called_once()
         call_kwargs = mock_module.fail_json.call_args[1]
         assert 'conn failed' in call_kwargs['msg']

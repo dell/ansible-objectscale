@@ -5,6 +5,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.iam_policy_attachment'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
@@ -86,7 +88,9 @@ class TestInit:
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
-        IamPolicyAttachment()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            IamPolicyAttachment()
         call_kwargs = mock_module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
         assert 'objectscale_client' in call_kwargs['msg']
@@ -100,9 +104,11 @@ class TestInit:
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
-        with patch(f'{MODULE}.utils.get_objectscale_connection',
-                   side_effect=Exception("conn failed")):
-            IamPolicyAttachment()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.utils.get_objectscale_connection',
+                       side_effect=Exception("conn failed")):
+                IamPolicyAttachment()
         call_kwargs = mock_module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
         assert 'conn failed' in call_kwargs['msg']

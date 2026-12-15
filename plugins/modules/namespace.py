@@ -353,15 +353,6 @@ try:
     from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_create_retention_class_request import (
         NamespaceServiceCreateRetentionClassRequest,
     )
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_get_namespace_response import (
-        NamespaceServiceGetNamespaceResponse,
-    )
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_get_namespace_quota_response import (
-        NamespaceServiceGetNamespaceQuotaResponse,
-    )
-    from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_get_retention_classes_response import (
-        NamespaceServiceGetRetentionClassesResponse,
-    )
     from ansible_collections.dellemc.objectscale.plugins.module_utils.objectscale_client.models.namespace_service_update_namespace_request import (
         NamespaceServiceUpdateNamespaceRequest,
     )
@@ -375,9 +366,6 @@ except Exception:
     NamespaceApi = None  # type: ignore[assignment,misc]
     NamespaceServiceCreateNamespaceRequest = None  # type: ignore[assignment,misc]
     NamespaceServiceCreateRetentionClassRequest = None  # type: ignore[assignment,misc]
-    NamespaceServiceGetNamespaceResponse = None  # type: ignore[assignment,misc]
-    NamespaceServiceGetNamespaceQuotaResponse = None  # type: ignore[assignment,misc]
-    NamespaceServiceGetRetentionClassesResponse = None  # type: ignore[assignment,misc]
     NamespaceServiceUpdateNamespaceRequest = None  # type: ignore[assignment,misc]
     NamespaceServiceUpdateNamespaceQuotaRequest = None  # type: ignore[assignment,misc]
     NamespaceServiceUpdateRetentionClassRequest = None  # type: ignore[assignment,misc]
@@ -477,7 +465,6 @@ class Namespace(object):
                 failed=True,
                 msg="retention_classes must be a list of dictionaries with name and period.",
             )
-            return normalized
 
         for entry in value:
             if not isinstance(entry, dict):
@@ -485,7 +472,6 @@ class Namespace(object):
                     failed=True,
                     msg="Each retention_classes entry must be a dictionary with name and period.",
                 )
-                return normalized
 
             name = entry.get('name')
             period = entry.get('period')
@@ -494,7 +480,6 @@ class Namespace(object):
                     failed=True,
                     msg="Each retention_classes entry must include both name and period.",
                 )
-                return normalized
 
             try:
                 normalized[str(name)] = int(period)
@@ -503,7 +488,6 @@ class Namespace(object):
                     failed=True,
                     msg="Retention class period must be an integer number of seconds.",
                 )
-                return normalized
 
         return normalized
 

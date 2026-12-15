@@ -15,6 +15,7 @@ __metaclass__ = type
 import json
 import pytest
 from unittest.mock import MagicMock, patch
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.iam_role'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
@@ -154,7 +155,9 @@ class TestIamRoleInit:
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
 
-        IamRole()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            IamRole()
 
         mock_module.fail_json.assert_called_once()
         call_kwargs = mock_module.fail_json.call_args[1]
@@ -169,9 +172,11 @@ class TestIamRoleInit:
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
 
-        with patch(f'{MODULE}.utils.get_objectscale_connection',
-                   side_effect=Exception("conn failed")):
-            IamRole()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.utils.get_objectscale_connection',
+                       side_effect=Exception("conn failed")):
+                IamRole()
 
         call_kwargs = mock_module.fail_json.call_args[1]
         assert 'conn failed' in call_kwargs['msg']
@@ -278,7 +283,9 @@ class TestIamRoleCreateRole:
         params = {**BASE_PARAMS, 'assume_role_policy_document': None}
         obj = make_iam_role_obj(params)
 
-        obj.create_role('testrole')
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.create_role('testrole')
 
         obj.module.fail_json.assert_called_once()
         call_kwargs = obj.module.fail_json.call_args[1]

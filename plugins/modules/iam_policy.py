@@ -379,14 +379,12 @@ class IamPolicy(object):
                 failed=True,
                 msg="policy_name is required when creating a new policy."
             )
-            return None
 
         if not policy_document:
             self.module.exit_json(
                 failed=True,
                 msg="policy_document is required when creating a new policy."
             )
-            return None
 
         try:
             self.module.log('Creating IAM policy: %s' % policy_name)
@@ -506,7 +504,6 @@ class IamPolicy(object):
                 failed=True,
                 msg="policy_document must not be empty."
             )
-            return
         try:
             json.loads(document)
         except ValueError as e:
@@ -616,7 +613,6 @@ class IamPolicy(object):
                 failed=True,
                 msg="policy_name or policy_arn is required."
             )
-            return
         if policy_name is not None and not policy_name.strip():
             self.module.exit_json(
                 failed=True,
@@ -649,13 +645,11 @@ class IamPolicy(object):
                 failed=True,
                 msg="policy_document is required when creating a new policy."
             )
-            return None, policy_arn
         if not policy_name:
             self.module.exit_json(
                 failed=True,
                 msg="policy_name is required when creating a new policy."
             )
-            return None, policy_arn
 
         policy_details = None
         if not self.module.check_mode:

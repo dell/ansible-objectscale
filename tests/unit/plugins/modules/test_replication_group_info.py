@@ -6,6 +6,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 from ansible_collections.dellemc.objectscale.tests.unit.plugins.module_utils.mock_replication_group_api import (
     BASE_PARAMS,
@@ -81,7 +83,9 @@ class TestReplicationGroupInfoInit:
         mock_module.params = params
         mock_am.return_value = mock_module
 
-        ReplicationGroupInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            ReplicationGroupInfo()
 
         mock_module.exit_json.assert_called_once()
         assert 'objectscale_client' in mock_module.exit_json.call_args[1]['msg']
@@ -166,7 +170,9 @@ class TestReplicationGroupInfoOperations:
     def test_id_and_name_mutually_exclusive(self):
         obj = make_info_obj(params={'id': 'urn:1', 'name': 'rg-test-1'})
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         obj.module.exit_json.assert_called_once()
         assert 'mutually exclusive' in obj.module.exit_json.call_args[1]['msg']
@@ -178,7 +184,9 @@ class TestReplicationGroupInfoOperations:
             {'id': 'urn:2', 'name': 'dup'},
         ])
 
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
 
         obj.module.exit_json.assert_called_once()
         assert 'Multiple replication groups found' in obj.module.exit_json.call_args[1]['msg']
@@ -201,10 +209,12 @@ class TestReplicationGroupInfoAdditionalCoverage:
         params.update(dict(id=None, name=None, fetch_full_details=True))
         mock_module.params = params
 
-        with patch(f'{MODULE}.AnsibleModule', return_value=mock_module), \
-             patch(f'{MODULE}.HAS_OBJECTSCALE_CLIENT', True), \
-             patch(f'{MODULE}.DataVpoolApi', None):
-            ReplicationGroupInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.AnsibleModule', return_value=mock_module), \
+                 patch(f'{MODULE}.HAS_OBJECTSCALE_CLIENT', True), \
+                 patch(f'{MODULE}.DataVpoolApi', None):
+                ReplicationGroupInfo()
 
         mock_module.exit_json.assert_called_once()
         assert 'DataVpool API client is unavailable' in mock_module.exit_json.call_args[1]['msg']
@@ -216,11 +226,13 @@ class TestReplicationGroupInfoAdditionalCoverage:
         params.update(dict(id=None, name=None, fetch_full_details=True))
         mock_module.params = params
 
-        with patch(f'{MODULE}.AnsibleModule', return_value=mock_module), \
-             patch(f'{MODULE}.HAS_OBJECTSCALE_CLIENT', True), \
-             patch(f'{MODULE}.DataVpoolApi'), \
-             patch(f'{MODULE}.utils.get_objectscale_connection', side_effect=Exception('conn err')):
-            ReplicationGroupInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.AnsibleModule', return_value=mock_module), \
+                 patch(f'{MODULE}.HAS_OBJECTSCALE_CLIENT', True), \
+                 patch(f'{MODULE}.DataVpoolApi'), \
+                 patch(f'{MODULE}.utils.get_objectscale_connection', side_effect=Exception('conn err')):
+                ReplicationGroupInfo()
 
         mock_module.exit_json.assert_called_once()
         assert 'Failed to connect to ObjectScale' in mock_module.exit_json.call_args[1]['msg']

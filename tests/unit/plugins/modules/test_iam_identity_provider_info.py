@@ -6,6 +6,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.iam_identity_provider_info'
 
@@ -87,7 +89,9 @@ class TestInit:
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
-        IamIdentityProviderInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            IamIdentityProviderInfo()
         call_kwargs = mock_module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
         assert 'objectscale_client' in call_kwargs['msg']
@@ -99,9 +103,11 @@ class TestInit:
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
-        with patch(f'{MODULE}.utils.get_objectscale_connection', side_effect=Exception('conn fail')):
-            with patch(f'{MODULE}.IamApi'):
-                IamIdentityProviderInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.utils.get_objectscale_connection', side_effect=Exception('conn fail')):
+                with patch(f'{MODULE}.IamApi'):
+                    IamIdentityProviderInfo()
         call_kwargs = mock_module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
         assert 'conn fail' in call_kwargs['msg']
@@ -125,7 +131,9 @@ class TestGetProviderDetails:
     def test_not_found(self):
         obj = make_info_obj()
         obj.iam_api.get_saml_provider.return_value = None
-        obj.get_provider_details('missing-idp', 'testns')
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.get_provider_details('missing-idp', 'testns')
         call_kwargs = obj.module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
         assert 'not found' in call_kwargs['msg']
@@ -133,7 +141,9 @@ class TestGetProviderDetails:
     def test_failure(self):
         obj = make_info_obj()
         obj.iam_api.get_saml_provider.side_effect = Exception('api error')
-        obj.get_provider_details('test-idp', 'testns')
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.get_provider_details('test-idp', 'testns')
         call_kwargs = obj.module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
 
@@ -161,7 +171,9 @@ class TestListProviders:
     def test_failure(self):
         obj = make_info_obj()
         obj.iam_api.list_saml_providers.side_effect = Exception('list error')
-        obj.list_providers('testns')
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.list_providers('testns')
         call_kwargs = obj.module.exit_json.call_args[1]
         assert call_kwargs['failed'] is True
 
@@ -196,7 +208,9 @@ class TestPerformModuleOperation:
         params['provider_name'] = 'missing'
         obj = make_info_obj(params)
         obj.iam_api.get_saml_provider.return_value = None
-        obj.perform_module_operation()
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.perform_module_operation()
         # exit_json called with failed inside get_provider_details
         assert obj.module.exit_json.called
 

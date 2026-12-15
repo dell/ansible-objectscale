@@ -472,21 +472,18 @@ class AuthnProvider(object):
                 msg="The objectscale_client Python package is required. "
                     "Install it with: pip install pydantic urllib3 python-dateutil",
             )
-            return
 
         if AuthProviderApi is None:
             self.module.exit_json(
                 failed=True,
                 msg="ObjectScale Auth Provider API client is unavailable. Rebuild/install objectscale_client.",
             )
-            return
 
         try:
             self.api_client = utils.get_objectscale_connection(self.module.params)
             self.authn_api = AuthProviderApi(self.api_client)
         except Exception as e:
             self.module.exit_json(failed=True, msg="Failed to connect to ObjectScale: %s" % str(e))
-            return
 
     @staticmethod
     def get_authn_provider_parameters() -> Dict[str, Dict[str, Any]]:

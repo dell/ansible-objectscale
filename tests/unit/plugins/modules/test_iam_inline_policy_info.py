@@ -5,6 +5,8 @@ from __future__ import (absolute_import, division, print_function)
 __metaclass__ = type
 
 from unittest.mock import MagicMock, patch
+import pytest
+from ansible_collections.dellemc.objectscale.tests.unit.plugins.modules.module_exit import ModuleExit, exits
 
 MODULE = 'ansible_collections.dellemc.objectscale.plugins.modules.iam_inline_policy_info'
 UTILS = 'ansible_collections.dellemc.objectscale.plugins.module_utils.utils'
@@ -81,7 +83,9 @@ class TestInit:
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
-        IamInlinePolicyInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            IamInlinePolicyInfo()
         mock_module.fail_json.assert_called_once()
         assert 'objectscale_client' in mock_module.fail_json.call_args[1]['msg']
 
@@ -93,9 +97,11 @@ class TestInit:
         mock_module = MagicMock()
         mock_module.params = BASE_PARAMS.copy()
         mock_am.return_value = mock_module
-        with patch(f'{MODULE}.utils.get_objectscale_connection',
-                   side_effect=Exception("conn failed")):
-            IamInlinePolicyInfo()
+        exits(mock_module)
+        with pytest.raises(ModuleExit):
+            with patch(f'{MODULE}.utils.get_objectscale_connection',
+                       side_effect=Exception("conn failed")):
+                IamInlinePolicyInfo()
         mock_module.fail_json.assert_called_once()
         assert 'conn failed' in mock_module.fail_json.call_args[1]['msg']
 
@@ -225,7 +231,9 @@ class TestGetInlinePolicies:
         """Calls fail_json when list API call raises exception."""
         obj = make_info_obj()
         obj.iam_api.list_user_policies.side_effect = Exception("list error")
-        obj.get_inline_policies('user', 'testuser', 'testns')
+        exits(obj.module)
+        with pytest.raises(ModuleExit):
+            obj.get_inline_policies('user', 'testuser', 'testns')
         obj.module.fail_json.assert_called_once()
         assert 'list error' in obj.module.fail_json.call_args[1]['msg']
 
